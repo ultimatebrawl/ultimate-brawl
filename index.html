@@ -258,7 +258,7 @@ function go(){var l=document.getElementById('bootld');if(!l)return;tg=100;cap=10
   <div class="screen" id="menu">
     <div class="credit"><b>Made by N</b><span>Editor: L</span></div>
     <div class="inner">
-      <div class="top"><label class="nmbox">Your name <input id="pname" maxlength="14" placeholder="Pick a name" autocomplete="off" spellcheck="false"></label><button id="lgbtn" class="up" style="width:auto">🏆 League</button><h1>Ultimate Brawl Online</h1><div class="coins" id="coins">0 coins</div></div>
+      <div class="top"><label class="nmbox">Your name <input id="pname" maxlength="14" placeholder="Pick a name" autocomplete="off" spellcheck="false"><span id="pnmsg" style="display:block;color:#ff7a6b;font-size:12px;font-weight:800;min-height:0"></span></label><button id="lgbtn" class="up" style="width:auto">🏆 League</button><h1>Ultimate Brawl Online</h1><div class="coins" id="coins">0 coins</div></div>
       <h2>Pick 2 weapons</h2>
       <p id="freemax" style="display:none;background:#ffd23f;color:#2a1a00;padding:10px 14px;border-radius:12px;font-weight:bold">🎉 SPECIAL EVENT: for now, every normal weapon is at MAX level for everyone! Secret weapons you have to find yourself.</p>
       <p class="sub">You start with the Fire Wand, the Sword and 30 coins. Win fights to earn coins, then buy weapons, upgrades or chests.</p>
@@ -2408,6 +2408,9 @@ if(!save.reset30){save.oldCoins=save.coins;save.coins=30;save.reset30=true;try{l
 {const ld=save.load.filter(owns);for(const d of ['wand','sword'])if(ld.length<2&&!ld.includes(d))ld.push(d);save.load=ld.slice(0,2)}
 // player name: letters, numbers, spaces, _ and - only; a few rude words blocked
 const BADW=['fuck','shit','bitch','dick','cunt','piss','cock','slut','whore','fag','nigg','rape','nazi','sex','porn','ass'];
+// names are unique in the league (N): a name someone already has (online or not) can't be picked again. Your own rows don't count
+function nameTaken(n){if(typeof LG==='undefined'||!LG.rows)return false;const k=n.toLowerCase(),mine=save.cc?ccHash('h'+save.cc):null;
+  for(const [id,v] of LG.rows){if(id===LG.uid||!v||typeof v.nm!=='string'||(mine&&v.h===mine))continue;if(cleanName(v.nm).toLowerCase()===k)return true}return false}
 function cleanName(t){t=String(t||'').replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,' ').trim().slice(0,14);const l=t.toLowerCase().replace(/[^a-z]/g,'');return BADW.some(w=>l.includes(w))?'':t}
 save.name=cleanName(save.name);
 if(Array.isArray(save.load)&&Array.isArray(save.owned)){save.load=save.load.filter(x=>save.owned.includes(x));for(const id of save.owned)if(save.load.length<2&&!save.load.includes(id))save.load.push(id)}
@@ -2420,7 +2423,7 @@ const lvOf=id=>FREE_MAX?MAXLV:(save.lv[id]||0);
 // one free game with the Nunchucks that players can pick in the weapon list
 const nunFree=id=>false;// free trials are switched off
 
-{const pn=document.getElementById('pname');if(pn){pn.value=save.name||'';pn.addEventListener('input',()=>{});pn.addEventListener('change',()=>{const n=cleanName(pn.value);save.name=n;pn.value=n;store();if(typeof LG!=='undefined'){LG.dirty=true;lgWrite();lgPres()}});pn.addEventListener('keydown',e=>e.stopPropagation())}}
+{const pn=document.getElementById('pname');if(pn){pn.value=save.name||'';pn.addEventListener('input',()=>{});pn.addEventListener('change',()=>{const n=cleanName(pn.value),pm=document.getElementById('pnmsg');if(pm)pm.textContent='';if(n&&nameTaken(n)){if(pm)pm.textContent='"'+n+'" is taken! Pick another name.';pn.value=save.name||'';return}save.name=n;pn.value=n;store();if(typeof LG!=='undefined'){LG.dirty=true;lgWrite();lgPres()}});pn.addEventListener('keydown',e=>e.stopPropagation())}}
 // menu order: by price, but the Spear sits just before the Scythe and the Bomb and Nunchucks swap places
 // coins for getting a chest weapon you already own
 const DUPE_C={wings:250,spear:600};
