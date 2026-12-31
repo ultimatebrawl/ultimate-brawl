@@ -4839,7 +4839,7 @@ function start(level,opp){if(opp)practiceRun=false;
   $('menu').style.display='none';$('end').style.display='none';
   setSlotIcons()
   state='play';showMsg('FIGHT!',1.2);hintUpdate();
-  $('botw').textContent=bot.load.map(id=>(id==='spear'?'':WEAPONS[id].ic+' ')+WEAPONS[id].name).join('  +  ');
+  $('botw').textContent=bot.load.map(id=>WEAPONS[id].name).join('  +  ');
   tryLock();
 }
 function finish(won,left){
