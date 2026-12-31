@@ -3633,7 +3633,7 @@ function makeFighter(o){
     const k=new THREE.Group();k.position.y=-len;j.add(k);
     capsule(k,r*0.85,r*0.7,len,lowMat,-len/2);
     end(k,-len);return {j,k}};
-  const hand=(k,y)=>{/* hand with fingers and a thumb, curled as if holding something (less cartoony) */const h=new THREE.Group();h.position.set(0,y-0.02,0.01);k.add(h);
+  const hand=(k,y)=>{/* hand with fingers and a thumb, curled as if holding something (less cartoony) */const h0=new THREE.Group();h0.position.set(0,y-0.02,0.01);k.add(h0);const h=new THREE.Group();h0.add(h);k.userData.hand={h0,op:h};
     add(h,new THREE.BoxGeometry(0.085,0.085,0.042),glove,0,-0.045,0);
     for(let i=0;i<4;i++){const f=new THREE.Group();f.position.set(-0.03+i*0.02,-0.085,0);f.rotation.x=0.9;h.add(f);const L=i===0||i===3?0.034:0.04;
       add(f,new THREE.CylinderGeometry(0.0105,0.011,L,8),glove,0,-L/2,0);const t=new THREE.Group();t.position.y=-L;t.rotation.x=0.9;f.add(t);add(t,new THREE.CylinderGeometry(0.009,0.0105,L*0.8,8),glove,0,-L*0.4,0);add(t,S(0.009,8,6),glove,0,-L*0.8,0)}
@@ -3653,6 +3653,15 @@ function makeFighter(o){
   const cape={rotation:{x:0}};
   const weapons={};
   for(const id of IDS){const w=weaponModel(id);w.position.y=-0.42;w.rotation.x=Math.PI;if(WEAPONS[id].type==='shot')w.scale.setScalar(1.5);w.visible=false;(id==='scythe'?armL:armR).k.add(w);weapons[id]=w}
+  /* closed hand (N): the right hand's fingers wrap around the weapon's handle instead of the handle going into the arm.
+     Each weapon gets a fist sized to its handle, measured once from the model */
+  let fist=null;{const hd=armR.k.userData.hand,fists={};let last;
+    const mkFist=R=>{const g=new THREE.Group();g.position.z=-0.01;hd.h0.add(g);const rr=R+0.011;
+      add(g,new THREE.BoxGeometry(0.085,0.09,0.036),glove,0,-0.06,-(rr+0.014));
+      for(let i=0;i<4;i++){const t=new THREE.Mesh(new THREE.TorusGeometry(rr,0.0118,8,16,Math.PI*1.45),glove);t.rotation.set(Math.PI/2,0,-0.71);t.position.y=-0.026-i*0.022;t.castShadow=true;g.add(t);/* knuckle + fingertip bumps so the rings read as fingers */const A0=-0.71,A1=A0+Math.PI*1.45;add(g,S(0.0135,8,6),glove,Math.cos(A0)*rr,t.position.y,-Math.sin(A0)*rr*-1);add(g,S(0.0125,8,6),glove,Math.cos(A1)*rr,t.position.y,Math.sin(A1)*rr)}
+      const th=new THREE.Mesh(new THREE.TorusGeometry(rr+0.002,0.0128,8,12,Math.PI*0.8),glove);th.rotation.set(Math.PI/2+0.35,0,-1.9);th.position.y=-0.012;th.castShadow=true;g.add(th);
+      g.visible=false;return g};
+    fist=id=>{if(id===last)return;last=id;for(const k in fists)fists[k].visible=false;const R=id?gripR(id):0;hd.op.visible=!R;if(!R)return;const key=R.toFixed(3);(fists[key]||(fists[key]=mkFist(R))).visible=true}}
   (globalThis.__allWG||(globalThis.__allWG=[])).push(...Object.values(weapons));/* so the ocean + pyramid maps can hide weapon glows */
   const dome=new THREE.Mesh(new THREE.SphereGeometry(DOME.r,48,24,0,Math.PI*2,0,Math.PI/2),new THREE.MeshBasicMaterial({color:o.domeCol,transparent:true,opacity:0.08,depthWrite:false,side:THREE.DoubleSide,toneMapped:false}));
   dome.visible=false;scene.add(dome);
@@ -3662,7 +3671,7 @@ function makeFighter(o){
   const shadow=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.9),new THREE.MeshBasicMaterial({map:blobTex,transparent:true,depthWrite:false,opacity:0.55,color:0x000000}));shadow.rotation.x=-Math.PI/2;shadow.renderOrder=1;scene.add(shadow);
   const teamRing=new THREE.Mesh(new THREE.TorusGeometry(0.75,0.07,6,40),new THREE.MeshBasicMaterial({color:0xffffff}));teamRing.rotation.x=Math.PI/2;teamRing.position.y=0.06;teamRing.visible=false;g.add(teamRing);
   const offhand=weaponModel('daggerR');offhand.position.y=-0.42;offhand.rotation.x=Math.PI;offhand.visible=false;armL.k.add(offhand);
-  return {g,rig,cape,armL,armR,legL,legR,weapons,dome,mats,offhand,teamRing,shadow,head,pack,backWings};
+  return {g,rig,cape,armL,armR,legL,legR,weapons,dome,mats,offhand,teamRing,shadow,head,pack,backWings,fist};
 }
 
 const DOME={cd:20,time:8,r:16},DASH={cd:2,time:0.28,speed:42};
@@ -3740,6 +3749,10 @@ you.p.set(0,0,-6);bot.p.set(0,0,6);bot.yaw=Math.PI;
 }
 function applySkin(){you.skin=save.skin||'';you.m.knightVis(you.skin==='knight');you.m.skinA.visible=you.skin==='angry'}
 applySkin();
+// how thick each weapon's handle is where the hand holds it (for the closed hand), measured once from the model
+const GRIPR={};function gripR(id){if(GRIPR[id]!=null)return GRIPR[id];let r=0;try{const w=weaponModel(id);w.position.y=-0.42;w.rotation.x=Math.PI;w.updateMatrixWorld(true);const v=new THREE.Vector3();
+  w.traverse(o=>{if(!o.isMesh||!o.geometry||!o.geometry.attributes.position)return;const P=o.geometry.attributes.position;for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(v.y>-0.46&&v.y<-0.38){const d=Math.hypot(v.x,v.z);if(d<0.075&&d>r)r=d}}})}catch(e){}
+  return GRIPR[id]=Math.round(Math.min(0.055,Math.max(0.022,r||0.024))*200)/200}
 // realistic weapon pictures for the menu, drawn once from the real 3D models
 function makeIcons(){try{
   const sc=new THREE.Scene();sc.environment=scene.environment;
@@ -4471,7 +4484,7 @@ function step(f,move,dt){
   else m.rig.scale.set(1,1,1);
   m.cape.rotation.x=0.12+(amp*0.35)+(f.dashT>0?0.7:0)+Math.sin(perf*3)*0.04;
   const id=f.load[f.slot];
-  const spFly=id==='spear'&&shots.some(s=>s.owner===f&&s.id==='spear');for(const k in m.weapons)m.weapons[k].visible=k===id&&!spFly&&k!=='wings';if(m.backWings){const on=id==='wings'&&alive;m.backWings.visible=on;if(on){const W2=m.backWings.userData,fl=f.wFly?Math.sin(perf*14)*0.5:f.wSpin?0.9:f.swing>0?Math.sin((1-f.swing/(f.swingDur||0.3))*Math.PI)*0.9:(f.wC!=null?Math.sin(perf*8)*0.25:0.15*Math.sin(perf*2));W2.R.rotation.y=-0.35-fl;W2.L.rotation.y=0.35+fl;m.backWings.rotation.y=f.wSpin?perf*20:0}}if(m.weapons.spear&&m.weapons.spear.userData.q0&&!(id==='spear'&&(f.spCharge!=null&&f.spCharge>=0.2||f.spThrow&&f.swing>0)))m.weapons.spear.quaternion.copy(m.weapons.spear.userData.q0);if(f.swing<=0)f.spThrow=false;
+  const spFly=id==='spear'&&shots.some(s=>s.owner===f&&s.id==='spear');for(const k in m.weapons)m.weapons[k].visible=k===id&&!spFly&&k!=='wings';if(m.fist)m.fist(id&&id!=='scythe'&&id!=='wings'&&!spFly?id:null);if(m.backWings){const on=id==='wings'&&alive;m.backWings.visible=on;if(on){const W2=m.backWings.userData,fl=f.wFly?Math.sin(perf*14)*0.5:f.wSpin?0.9:f.swing>0?Math.sin((1-f.swing/(f.swingDur||0.3))*Math.PI)*0.9:(f.wC!=null?Math.sin(perf*8)*0.25:0.15*Math.sin(perf*2));W2.R.rotation.y=-0.35-fl;W2.L.rotation.y=0.35+fl;m.backWings.rotation.y=f.wSpin?perf*20:0}}if(m.weapons.spear&&m.weapons.spear.userData.q0&&!(id==='spear'&&(f.spCharge!=null&&f.spCharge>=0.2||f.spThrow&&f.swing>0)))m.weapons.spear.quaternion.copy(m.weapons.spear.userData.q0);if(f.swing<=0)f.spThrow=false;
   m.offhand.visible=id==='dagger';
   // Twin Daggers take turns: 1st stab with the right-hand dagger (the offhand one on armL), 2nd with the left, and so on
   if(id==='dagger'){if(f.swing>0&&!f.dagOn){f.dagOn=1;f.dagN=(f.dagN||0)+1}if(f.swing<=0)f.dagOn=0}
