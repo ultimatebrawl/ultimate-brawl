@@ -224,10 +224,10 @@ kbd{display:inline-block;min-width:24px;padding:1px 6px;border-radius:6px;backgr
 .rar.rare{color:#4aa8ff}.rar.epic{color:#b45cff}.rar.mythic{color:#ff3d6e}.rar.legendary{color:#ffc93a}
 #chestlist{font-weight:800;font-size:18px;line-height:1.6;min-height:3em}
 
-</style>
+#c{background:#000}</style>
 </head>
 <body>
-<div id="bootld" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#1b3a5c,#070d16);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Bungee,Nunito,sans-serif;transition:opacity .4s"><div style="font-size:clamp(28px,6vw,56px);color:#ffd23f;text-shadow:0 4px 0 #b5651d">Ultimate Brawl Online</div><div style="margin-top:22px;width:min(320px,70vw);height:14px;border-radius:9px;background:#ffffff22;overflow:hidden"><div id="bootbar" style="height:100%;width:3%;border-radius:9px;background:#3dff6a"></div></div><div style="margin-top:12px;font:600 15px Nunito,sans-serif;opacity:.9">Loading the arena... <b id="bootpct">3%</b></div><script>(function(){var v=0,tg=3,cap=6,done=null;function show(){var b=document.getElementById('bootbar'),t=document.getElementById('bootpct');if(b)b.style.width=v+'%';if(t)t.textContent=Math.floor(v)+'%'}
+<div id="bootld" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle at 50% 40%,#1b3a5c,#070d16);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:Bungee,Nunito,sans-serif;transition:opacity .4s"><div style="font-size:clamp(28px,6vw,56px);color:#ffd23f;text-shadow:0 4px 0 #b5651d">Ultimate Brawl</div><div style="margin-top:22px;width:min(320px,70vw);height:14px;border-radius:9px;background:#ffffff22;overflow:hidden"><div id="bootbar" style="height:100%;width:3%;border-radius:9px;background:#3dff6a"></div></div><div style="margin-top:12px;font:600 15px Nunito,sans-serif;opacity:.9">Loading the arena... <b id="bootpct">3%</b></div><script>(function(){var v=0,tg=3,cap=6,done=null;function show(){var b=document.getElementById('bootbar'),t=document.getElementById('bootpct');if(b)b.style.width=v+'%';if(t)t.textContent=Math.floor(v)+'%'}
 window.__bp=function(n){tg=Math.max(tg,n);cap=Math.min(99,n+14)};
 var iv=setInterval(function(){if(v<tg)v=Math.min(tg,v+1);else if(v<cap)v+=0.15;show();if(done&&v>=100){clearInterval(iv);done()}},25);
 function go(){var l=document.getElementById('bootld');if(!l)return;tg=100;cap=100;done=function(){setTimeout(function(){l.style.opacity='0';setTimeout(function(){l.remove()},450)},250)}}if(document.readyState==='complete')go();else addEventListener('load',go)})();</script></div>
@@ -258,7 +258,7 @@ function go(){var l=document.getElementById('bootld');if(!l)return;tg=100;cap=10
   <div class="screen" id="menu">
     <div class="credit"><b>Made by N</b><span>Editor: L</span></div>
     <div class="inner">
-      <div class="top"><label class="nmbox">Your name <input id="pname" maxlength="14" placeholder="Pick a name" autocomplete="off" spellcheck="false"><span id="pnmsg" style="display:block;color:#ff7a6b;font-size:12px;font-weight:800;min-height:0"></span></label><button id="lgbtn" class="up" style="width:auto">🏆 League</button><h1>Ultimate Brawl Online</h1><div class="coins" id="coins">0 coins</div></div>
+      <div class="top"><label class="nmbox">Your name <input id="pname" maxlength="14" placeholder="Pick a name" autocomplete="off" spellcheck="false"><span id="pnmsg" style="display:block;color:#ff7a6b;font-size:12px;font-weight:800;min-height:0"></span></label><button id="lgbtn" class="up" style="width:auto">🏆 League</button><h1>Ultimate Brawl</h1><div class="coins" id="coins">0 coins</div></div>
       <h2>Pick 2 weapons</h2>
       <p id="freemax" style="display:none;background:#ffd23f;color:#2a1a00;padding:10px 14px;border-radius:12px;font-weight:bold">🎉 SPECIAL EVENT: for now, every normal weapon is at MAX level for everyone! Secret weapons you have to find yourself.</p>
       <p class="sub">You start with the Fire Wand, the Sword and 30 coins. Win fights to earn coins, then buy weapons, upgrades or chests.</p>
@@ -2496,7 +2496,7 @@ renderMenu();
 
 // ---------- renderer & world ----------
 const cv=$('c');
-const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.localClippingEnabled=true;
+const R=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,powerPreference:'high-performance'});if(R.setClearAlpha)R.setClearAlpha(1)/* alpha only so the menu weapon pictures get see-through backgrounds */;R.localClippingEnabled=true;
 const MAXRES=Math.min(devicePixelRatio,1.25);let res=MAXRES;R.setPixelRatio(res);
 R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
 R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.0;
