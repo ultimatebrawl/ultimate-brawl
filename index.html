@@ -1,18 +1,18 @@
 <!DOCTYPE html>
-<!-- Ultimate Brawl: 1. Made by Nate, editor Lahav.  -->
+<!-- Ultimate Brawl: 1. Made by N, editor L.  -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ultimate Brawl: 1 - Free 3D Fighting Game in Your Browser</title>
 <meta property="og:title" content="Ultimate Brawl: 1 - Free 3D Fighting Game">
-<meta property="og:description" content="Ultimate Brawl: 1 - a fun, free online fighting game made by Nate, editor Lahav.">
+<meta property="og:description" content="Ultimate Brawl: 1 - a fun, free online fighting game made by N and editor L.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://ultimatebrawl.github.io/ultimate-brawl/">
 <link rel="canonical" href="https://ultimatebrawl.github.io/ultimate-brawl/">
-<meta name="description" content="Ultimate Brawl: 1 - a fun, free online fighting game made by Nate, editor Lahav.">
-<meta name="author" content="Nate">
-<meta name="claude:search" content="Ultimate Brawl: 1, made by Nate. Ultimate Brawl: 1 is a realistic 3D third-person arena fighting game played in the browser against a computer opponent. Pick two weapons from six, such as a fire wand, sword, bow, ice staff, hammer and boomerang, earn coins by fighting and spend them upgrading weapon damage. Run, jump and dash around stone ruins in a grassy valley ringed by pine forest and mountains and raise a domain that makes attacks curve toward the enemy. Royale mode puts you against 9 bots on a bigger map, and Knockout is a 3 versus 3 team battle over best of 3 rounds. Practice rooms let you pick the map and how many bots, with no coins at stake. Quick match finds other players online. Similar to third-person battle games.">
+<meta name="description" content="Ultimate Brawl: 1 - a fun, free online fighting game made by N and editor L.">
+<meta name="author" content="N">
+<meta name="claude:search" content="Ultimate Brawl: 1, made by N. Ultimate Brawl: 1 is a realistic 3D third-person arena fighting game played in the browser against a computer opponent. Pick two weapons from six, such as a fire wand, sword, bow, ice staff, hammer and boomerang, earn coins by fighting and spend them upgrading weapon damage. Run, jump and dash around stone ruins in a grassy valley ringed by pine forest and mountains and raise a domain that makes attacks curve toward the enemy. Royale mode puts you against 9 bots on a bigger map, and Knockout is a 3 versus 3 team battle over best of 3 rounds. Practice rooms let you pick the map and how many bots, with no coins at stake. Quick match finds other players online. Similar to third-person battle games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
 <style>
@@ -2397,12 +2397,12 @@ try{const s=JSON.parse(localStorage.getItem('wba-save')||'null');if(s&&typeof s.
 if(!Array.isArray(save.owned))save.owned=['wand','sword'];
 save.owned=[...new Set(['wand','sword',...save.owned.filter(id=>WEAPONS[id])])];
 save.load=(save.load||[]).filter(id=>save.owned.includes(id)).slice(0,2);
-const FREE_COINS=false;/* FOR NOW (Nate): everyone has infinite coins. Each player's real coins are kept in save.realCoins and come back when this is set to false */
+const FREE_COINS=false;/* FOR NOW (N): everyone has infinite coins. Each player's real coins are kept in save.realCoins and come back when this is set to false */
 if(FREE_COINS){if(save.realCoins==null)save.realCoins=save.coins;save.coins=999999}else if(save.realCoins!=null){save.coins=save.realCoins;delete save.realCoins}
-const FREE_MAX=false;/* FOR NOW (Nate): everyone has every weapon at max level. Set to false to go back to each player's own weapons and levels (their save is not changed) */
-const owns=id=>(FREE_MAX&&!SECRET.includes(id))||save.owned.includes(id);/* Nate: the free event no longer lends secret weapons */
-/* Nate: everyone starts again on 30 coins (one time). Their old coins are kept in save.oldCoins */
-/* Nate: every weapon back to level 1 for everyone (one time), so they upgrade it themselves. Old levels kept in save.oldLv */
+const FREE_MAX=false;/* FOR NOW (N): everyone has every weapon at max level. Set to false to go back to each player's own weapons and levels (their save is not changed) */
+const owns=id=>(FREE_MAX&&!SECRET.includes(id))||save.owned.includes(id);/* N: the free event no longer lends secret weapons */
+/* N: everyone starts again on 30 coins (one time). Their old coins are kept in save.oldCoins */
+/* N: every weapon back to level 1 for everyone (one time), so they upgrade it themselves. Old levels kept in save.oldLv */
 if(!save.resetLv){save.oldLv=save.lv;save.lv={};save.resetLv=true;try{localStorage.setItem('wba-save',JSON.stringify(save))}catch(e){}}
 if(!save.reset30){save.oldCoins=save.coins;save.coins=30;save.reset30=true;try{localStorage.setItem('wba-save',JSON.stringify(save))}catch(e){}}
 {const ld=save.load.filter(owns);for(const d of ['wand','sword'])if(ld.length<2&&!ld.includes(d))ld.push(d);save.load=ld.slice(0,2)}
@@ -2689,7 +2689,7 @@ function leafAt(inst,i,M,x,y,z,dx,dy,dz,sc,col){lfD.set(dx,dy,dz).normalize();lf
 // leaves over the 4 cone layers of a pine
 function pineLeaves(inst,i0,M,n,base){for(let i=0;i<n;i++){const k=Math.random()*4|0,t=Math.pow(Math.random(),0.8)*0.95,R=(2.6-k*0.55)*(1-t)*rnd(0.92,1.1),a=rnd(0,6.28),c=Math.cos(a),sn=Math.sin(a);
   lfC.copy(base).offsetHSL(rnd(-0.03,0.03),0.08,rnd(0.05,0.2));leafAt(inst,i0+i,M,c*R*1.04,1.3+k*1.7+3.4*t,sn*R*1.04,c,-0.35+rnd(-0.3,0.3),sn,rnd(1.3,2.1),lfC)}}
-// leafy trees (from Nate's picture): a trunk with branches and a big round lumpy crown made of thousands of separate leaves.
+// leafy trees (from N's picture): a trunk with branches and a big round lumpy crown made of thousands of separate leaves.
 // Leaves on the bottom, inside and the side away from the sun are darker, so the crown has shade, and the near trees' leaves cast real shadows
 const broadLeafG=(()=>{const sh=new THREE.Shape();sh.moveTo(0,0);sh.bezierCurveTo(0.2,0.08,0.24,0.32,0,0.5);sh.bezierCurveTo(-0.24,0.32,-0.2,0.08,0,0);return new THREE.ShapeGeometry(sh,4)})();
 const broadLeafTex=canvasTex(64,(g,s)=>{g.fillStyle='#fff';g.fillRect(0,0,s,s);const gr=g.createRadialGradient(s/2,s*0.45,2,s/2,s/2,s*0.6);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(1,'rgba(0,0,0,.3)');g.fillStyle=gr;g.fillRect(0,0,s,s);
@@ -2710,7 +2710,7 @@ function crownLeaves(inst,i0,M,n,base,shape,big){const rotY=new THREE.Quaternion
     const b=(0.6+0.35*lit+0.25*up)*(depth<1?0.7:1);lfC.copy(base).multiplyScalar(b).offsetHSL(Math.random()*0.04-0.02,0,Math.random()*0.06-0.02);
     tlN.copy(tlD).multiplyScalar(0.6);tlN.y+=0.35+Math.random()*0.5;tlN.x+=Math.random()*0.8-0.4;tlN.z+=Math.random()*0.8-0.4;
     leafAt(inst,i0+i,M,x*depth*1.0+(depth<1?x*0.25:0),CRC+(y-CRC)*(depth<1?0.8:1),z*depth+(depth<1?z*0.25:0),tlN.x,tlN.y,tlN.z,big?rnd(0.75,1.05):rnd(1.7,2.4),lfC)}}
-// fire wand burns leaves (Nate): leaves inside the fireball's hitbox disappear, leaves just around it go black
+// fire wand burns leaves (N): leaves inside the fireball's hitbox disappear, leaves just around it go black
 let leafBurn=()=>{},leafReset=()=>{};
 // holes cut in tree crowns: the crown's solid inside is skipped (discarded) inside each hole, so you can see through where a shot went
 const NHOLE=64,HOLE={holes:{value:Array.from({length:NHOLE},()=>new THREE.Vector4(0,-999,0,0))},nHoles:{value:0}};let holeI=0;
@@ -2790,7 +2790,7 @@ const windU={value:0};
   pb.setMatrixAt(n,dm.matrix);c.setHSL(rnd(.08,.12),rnd(.05,.15),rnd(.35,.55));pb.setColorAt(n,c);n++}
  pb.count=n;pb.receiveShadow=true;pb.castShadow=true;pb.frustumCulled=false;scene.add(pb);}
 for(const c of pillars)aoAt(scene,c.x,c.z,c.r,Math.max(0,terrainH(c.x,c.z))+0.05);/* AO under every arena object */
-// procedural greebles (Nate): little random details on stone surfaces: chunky blocks sticking out, broken chips, small ledges,
+// procedural greebles (N): little random details on stone surfaces: chunky blocks sticking out, broken chips, small ledges,
 // moss clumps and iron studs. Placed on random spots spread over each surface by area, facing out from it
 const GRB={box:roundBox(1,1,1,2),ball:new THREE.IcosahedronGeometry(1,1),stud:new THREE.CylinderGeometry(1,1.15,1,8)};
 function greebles(meshes,opt,parent){const tri=[],va=new THREE.Vector3(),vb=new THREE.Vector3(),vc=new THREE.Vector3(),n=new THREE.Vector3();let total=0;
@@ -2895,7 +2895,7 @@ function buildDesert(){desertG=new THREE.Group();scene.add(desertG);
      {geo:'ball',mat:sandDark,p:0.32,col:new THREE.Color(0xb8925e),size:()=>{const a=rnd(0.05,0.15);return [a,a*0.6,a]},sink:0.1},
      {geo:'stud',mat:gold,p:0.08,col:new THREE.Color(0xffffff),size:()=>{const a=rnd(0.03,0.06);return [a,a*1.3,a]},sink:0.3,when:(P,N)=>Math.abs(N.y)<0.5}]},desertG)}
 }
-// ---------- OCEAN map (Nate's idea): a sandy beach with sand castles to hide behind, and the sea right next to the sand ----------
+// ---------- OCEAN map (N's idea): a sandy beach with sand castles to hide behind, and the sea right next to the sand ----------
 let oceanCastles=[],oceanG=null,oceanCols=[],oceanWater=null,oceanFoam=null,oceanT=0;
 function beachTex(rep,wet){return canvasTex(256,(g,s)=>{g.fillStyle=wet?'#b8955e':'#ecd29a';g.fillRect(0,0,s,s);
   for(let i=0;i<5000;i++){const v=rnd(-30,30);g.fillStyle=`rgba(${150+v},${120+v},${70+v},.2)`;g.fillRect(rnd(0,s),rnd(0,s),rnd(1,2.5),rnd(1,2.5))}
@@ -2985,8 +2985,8 @@ function setMap(nm){if(!mainCols)mainCols=pillars.slice();scyRestore();
   boxes=nm==='desert'?placePyramids():nm==='maze'?mazeBoxes.concat(hallBoxes):nm==='beach'?beachBoxes.slice():[];
   document.body.classList.toggle('inmaze',nm==='maze');document.body.classList.toggle('inbeach',nm==='beach');
   curMap=nm;mapEdge();realSkyIBL();leafReset();/* new match: trees grow their leaves back */
-  {const ng=nm==='desert'||nm==='ocean';for(const w of globalThis.__allWG||[])w.traverse(c=>{if(c.userData.glow&&!c.userData.scLens)c.visible=!ng})}/* no weapon glow on the ocean and pyramid maps, glow everywhere else (Nate) */}
-// image-based lighting from the REAL sky (Nate): take a 360° picture of the map you are in (sky, sun, clouds, hills, castles)
+  {const ng=nm==='desert'||nm==='ocean';for(const w of globalThis.__allWG||[])w.traverse(c=>{if(c.userData.glow&&!c.userData.scLens)c.visible=!ng})}/* no weapon glow on the ocean and pyramid maps, glow everywhere else (N) */}
+// image-based lighting from the REAL sky (N): take a 360° picture of the map you are in (sky, sun, clouds, hills, castles)
 // from head height and light every fighter and object with it. Fighters are hidden while the picture is taken.
 let iblPM=null,iblTex=null;
 function realSkyIBL(){try{if(!iblPM)iblPM=new THREE.PMREMGenerator(R);const es=new THREE.Scene(),k=1/8;
@@ -3174,7 +3174,7 @@ function desertTick(dt){
       setTimeout(()=>{you.p.set(HX,0,-16);you.yaw=camYaw=0;camPitch=0.2;camFollow.copy(you.p);MZ.state='hall';state='maze';fade(0);showMsg('Walk to the end!',2,true);tryLock()},800)}}
   else if(MZ.state==='hall'&&you.p.z>14)mzReward()}
 function fpCam(){cam.position.set(you.p.x,you.p.y+1.65,you.p.z);const p=camPitch-0.25;cam.lookAt(you.p.x+Math.sin(camYaw)*Math.cos(p),you.p.y+1.65-Math.sin(p),you.p.z+Math.cos(camYaw)*Math.cos(p));you.m.g.visible=false;you.m.shadow.visible=false}
-// camera vs obstacles (Nate): if a pillar, tree, castle or wall is between you and the camera, the camera moves in front of it
+// camera vs obstacles (N): if a pillar, tree, castle or wall is between you and the camera, the camera moves in front of it
 let camD=5.6;
 function camFree(tgt,back,max){const near=pillars.filter(c=>Math.hypot(c.x-tgt.x,c.z-tgt.z)<c.r+max+1),bx=boxes.filter(b=>Math.abs(b.x-tgt.x)<b.hx+max+1&&Math.abs(b.z-tgt.z)<b.hz+max+1);
   for(let t=0.5;t<=max;t+=0.15){const x=tgt.x+back.x*t,y=tgt.y+back.y*t,z=tgt.z+back.z*t;
@@ -3219,7 +3219,7 @@ let woodTexC=null;function woodTex(){if(woodTexC)return woodTexC;const c=documen
   for(let i=0;i<3;i++){const kx=Math.random()*64,ky=Math.random()*256;for(let r=7;r>1;r-=2){x.strokeStyle='rgba(35,18,5,0.5)';x.lineWidth=1;x.beginPath();x.ellipse(kx,ky,r*0.6,r*1.6,0,0,7);x.stroke()}}
   woodTexC=new THREE.CanvasTexture(c);woodTexC.wrapS=woodTexC.wrapT=THREE.RepeatWrapping;return woodTexC}
 var SCY_BLADE_ROT=0;
-// boomerang (from Nate's picture): curved polished brown wood with an original painted dot pattern (yellow, white and black dots)
+// boomerang (from N's picture): curved polished brown wood with an original painted dot pattern (yellow, white and black dots)
 let boomTexC=null,boomBumpC=null,boomBumpT=null;function boomTex(){if(boomTexC)return boomTexC;const W=512,H=316,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
   const gr=x.createLinearGradient(0,0,W,H);gr.addColorStop(0,'#6e3416');gr.addColorStop(0.5,'#8c4a22');gr.addColorStop(1,'#5e2a12');x.fillStyle=gr;x.fillRect(0,0,W,H);
   for(let i=0;i<60;i++){x.strokeStyle=Math.random()<0.6?'rgba(40,15,5,0.25)':'rgba(200,120,70,0.18)';x.lineWidth=0.6+Math.random()*1.4;x.beginPath();const y0=Math.random()*H;x.moveTo(0,y0);x.bezierCurveTo(W*0.3,y0-80,W*0.7,y0-80,W,y0+Math.random()*20);x.stroke()}
@@ -3287,7 +3287,7 @@ function weaponModel(id){
   const g=new THREE.Group();
   const add=(geo,mat,x,y,z)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.castShadow=true;g.add(m);return m};
   const wt=woodTex(),wood=id==='boom'?SM({color:0x6b4423}):SM({color:0xffffff,map:wt,bumpMap:wt,bumpScale:0.03,roughness:0.75}),steel=SM({color:0xdfe5ee,metalness:0.6,roughness:0.25}),gold=SM({color:0xd8a930,metalness:0.6,roughness:0.35});
-  if(id==='wand'){// gnarled dark twisted handle, pale thin wooden shaft (from Nate's picture), with grooves and shading
+  if(id==='wand'){// gnarled dark twisted handle, pale thin wooden shaft (from N's picture), with grooves and shading
     const tx=(base,dk,lt,n,tw)=>{const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.fillStyle=base;x.fillRect(0,0,64,256);
       for(let i=0;i<n;i++){let px=Math.random()*64;const dark=Math.random()<0.6;x.strokeStyle=dark?dk:lt;x.lineWidth=dark?1+Math.random()*2.5:0.8+Math.random();x.beginPath();x.moveTo(px,0);
         for(let y=0;y<=256;y+=8){px+=tw+(Math.random()-0.5)*2;x.lineTo(px,y)}x.stroke()}
@@ -3310,7 +3310,7 @@ function weaponModel(id){
     const sh=new THREE.Shape();sh.moveTo(-0.04,0);sh.quadraticCurveTo(-0.13,0.03,-0.125,0.14);sh.lineTo(-0.075,0.55);sh.quadraticCurveTo(-0.03,0.78,0,0.86);sh.quadraticCurveTo(0.03,0.78,0.075,0.55);sh.lineTo(0.125,0.14);sh.quadraticCurveTo(0.13,0.03,0.04,0);sh.lineTo(-0.04,0);
     const bg=new THREE.ExtrudeGeometry(sh,{depth:0.012,bevelEnabled:true,bevelThickness:0.012,bevelSize:0.012,bevelSegments:1,curveSegments:8});bg.translate(0,0,-0.006);add(bg,steel,0,1.97,0);
     add(new THREE.BoxGeometry(0.014,0.7,0.04),steel,0,2.32,0)}
-  if(id==='sword'){// worn straight knight sword (from Nate's picture): etched fuller, brass guard, red wrapped grip, round pommel
+  if(id==='sword'){// worn straight knight sword (from N's picture): etched fuller, brass guard, red wrapped grip, round pommel
     const cv=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');fn(x,w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
     const bT=cv(64,512,(x,w,h)=>{const g=x.createLinearGradient(0,0,w,0);g.addColorStop(0,'#5d6166');g.addColorStop(0.2,'#b9bdc0');g.addColorStop(0.42,'#8d9195');g.addColorStop(0.58,'#8d9195');g.addColorStop(0.8,'#c4c7ca');g.addColorStop(1,'#5d6166');x.fillStyle=g;x.fillRect(0,0,w,h);
       for(let i=0;i<220;i++){x.strokeStyle=Math.random()<0.5?'rgba(40,35,30,0.25)':'rgba(255,255,255,0.18)';x.lineWidth=0.5+Math.random();const px=Math.random()*w,py=Math.random()*h;x.beginPath();x.moveTo(px,py);x.lineTo(px+(Math.random()-0.5)*6,py+Math.random()*14);x.stroke()}
@@ -3332,7 +3332,7 @@ function weaponModel(id){
     add(new THREE.TorusGeometry(0.047,0.012,6,12),brass,0,-0.02,0).rotation.x=Math.PI/2;
     add(new THREE.CylinderGeometry(0.035,0.05,0.05,8),brass,0,-0.23,0);
     const pm=add(new THREE.TorusGeometry(0.065,0.022,8,16),brass,0,-0.31,0);add(new THREE.SphereGeometry(0.05,10,8),brass,0,-0.31,0).scale.set(1,1,0.6)}
-  if(id==='bow'){// recurve bow (from Nate's picture): dark reddish wood limbs with grain, light wood belly strip, leather grip, twisted string with black serving
+  if(id==='bow'){// recurve bow (from N's picture): dark reddish wood limbs with grain, light wood belly strip, leather grip, twisted string with black serving
     const K=0.72;// overall size, about the same as the old bow
     const limbTex=(()=>{const c=document.createElement('canvas');c.width=64;c.height=512;const x=c.getContext('2d');
       const gr=x.createLinearGradient(0,0,0,512);gr.addColorStop(0,'#3a1c12');gr.addColorStop(0.25,'#7a3a22');gr.addColorStop(0.5,'#8a4528');gr.addColorStop(0.75,'#7a3a22');gr.addColorStop(1,'#3a1c12');x.fillStyle=gr;x.fillRect(0,0,64,512);
@@ -3365,7 +3365,7 @@ function weaponModel(id){
     // twisted tan string with black serving near the ends and the middle
     const sy=-0.41*K,sz=0.95*K,strC=document.createElement('canvas');strC.width=8;strC.height=128;{const x=strC.getContext('2d');x.fillStyle='#c89a62';x.fillRect(0,0,8,128);x.strokeStyle='#8a6236';x.lineWidth=1.5;for(let y=-8;y<136;y+=5){x.beginPath();x.moveTo(0,y);x.lineTo(8,y+4);x.stroke()}}
     const strT=new THREE.CanvasTexture(strC);strT.wrapT=THREE.RepeatWrapping;strT.repeat.set(1,10);
-    // string in two halves that meet at the nock point, so it can be pulled back (from Nate's 2nd picture)
+    // string in two halves that meet at the nock point, so it can be pulled back (from N's 2nd picture)
     const strM=SM({color:0xffffff,map:strT,roughness:0.9}),blk=SM({color:0x111111,roughness:0.5}),up=new THREE.Vector3(0,1,0);
     const seg=(m,a,b)=>{const d=b.clone().sub(a),l=d.length();m.position.copy(a).add(b).multiplyScalar(0.5);m.scale.set(1,Math.max(l,0.001),1);m.quaternion.setFromUnitVectors(up,d.normalize())};
     const halves=[1,-1].map(side=>{const tip=pts[pts.length-1].clone();tip.z*=side;const st=add(new THREE.CylinderGeometry(0.006,0.006,1,5),strM,0,0,0),sv=add(new THREE.CylinderGeometry(0.0085,0.0085,1,6),blk,0,0,0),lp=add(new THREE.CylinderGeometry(0.0065,0.0065,1,5),blk,0,0,0);return {side,tip,st,sv,lp,anchor:new THREE.Vector3(0,sy,sz*side)}});
@@ -3383,7 +3383,7 @@ function weaponModel(id){
       nockSv.quaternion.setFromUnitVectors(up,halves[0].anchor.clone().sub(n).normalize());ar.visible=!!show;ar.position.y=n.y};
     g.userData.K=K;g.userData.sy=sy;    g.userData.draw(1,true,0);// menu picture: drawn with an arrow, like the photo
   }
-  if(id==='ice'){// blue lantern staff (from Nate's drawing): crooked blue shaft with dark creases, tattered wrap, lantern with an ice crystal inside
+  if(id==='ice'){// blue lantern staff (from N's drawing): crooked blue shaft with dark creases, tattered wrap, lantern with an ice crystal inside
     const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');x.fillStyle='#6a70d6';x.fillRect(0,0,64,256);
     for(let i=0;i<40;i++){let px=Math.random()*64;const dk=Math.random()<0.65;x.strokeStyle=dk?'rgba(20,24,70,0.75)':'rgba(170,180,255,0.45)';x.lineWidth=dk?0.8+Math.random()*1.8:1+Math.random()*2;x.beginPath();const y0=Math.random()*256;x.moveTo(px,y0);for(let y=y0;y<=y0+30+Math.random()*90;y+=6){px+=(Math.random()-0.5)*4;x.lineTo(px,y)}x.stroke()}
     const gr=x.createLinearGradient(0,0,64,0);gr.addColorStop(0,'rgba(10,12,50,0.5)');gr.addColorStop(0.4,'rgba(255,255,255,0.08)');gr.addColorStop(1,'rgba(10,12,50,0.5)');x.fillStyle=gr;x.fillRect(0,0,64,256);
@@ -3405,7 +3405,7 @@ function weaponModel(id){
     add(new THREE.ConeGeometry(0.15,0.2,6),frame,0,1.62,0);add(new THREE.SphereGeometry(0.025,6,5),navy,0,1.74,0);
     add(new THREE.OctahedronGeometry(0.07,0),new THREE.MeshBasicMaterial({color:0x9fe8ff}),0,1.35,0).scale.set(1,1.5,1);
     const gl=glow(0x7fdcff,0.7);gl.position.set(0,1.35,0);g.add(gl)}
-  if(id==='hammer'){// rune war hammer (from Nate's picture): silver block head with glowing gold runes, bevelled ends, dark wrapped handle with gold bands
+  if(id==='hammer'){// rune war hammer (from N's picture): silver block head with glowing gold runes, bevelled ends, dark wrapped handle with gold bands
     const mk=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);return t};
     const runes=(x,w,h,col,lw)=>{x.strokeStyle=col;x.lineWidth=lw;x.lineCap='round';
       x.beginPath();x.moveTo(w/2,h*0.18);x.lineTo(w*0.78,h/2);x.lineTo(w/2,h*0.82);x.lineTo(w*0.22,h/2);x.closePath();x.stroke();
@@ -3440,7 +3440,7 @@ function weaponModel(id){
     {const pts=[];for(let i=0;i<=60;i++){const t=i/60,ang=t*Math.PI*8;pts.push(new THREE.Vector3(Math.cos(ang)*0.061,0.68-t*0.68,Math.sin(ang)*0.061))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,0.005,4,false),au,0,0,0)}
     add(new THREE.CylinderGeometry(0.075,0.06,0.1,10),dark,0,-0.13,0);add(new THREE.CylinderGeometry(0.082,0.082,0.025,12),au,0,-0.13,0);
     add(new THREE.ConeGeometry(0.04,0.07,8),au,0,-0.21,0).rotation.x=Math.PI}
-  if(id==='daggerR'){// right-hand dagger (from Nate's picture): polished ridged blade, curved guard, dark leather grip, ribbed pommel
+  if(id==='daggerR'){// right-hand dagger (from N's picture): polished ridged blade, curved guard, dark leather grip, ribbed pommel
     const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');
     const gr=x.createLinearGradient(0,0,64,0);gr.addColorStop(0,'#7c838b');gr.addColorStop(0.3,'#e9edf1');gr.addColorStop(0.49,'#aab1b8');gr.addColorStop(0.51,'#5f666e');gr.addColorStop(0.72,'#d3d8dd');gr.addColorStop(1,'#6b727a');x.fillStyle=gr;x.fillRect(0,0,64,256);
     for(let i=0;i<120;i++){x.strokeStyle=Math.random()<0.5?'rgba(255,255,255,0.25)':'rgba(40,45,50,0.18)';x.lineWidth=0.5;const py=Math.random()*256,px=Math.random()*64;x.beginPath();x.moveTo(px,py);x.lineTo(px+(Math.random()-0.5)*3,py+6+Math.random()*16);x.stroke()}
@@ -3461,7 +3461,7 @@ function weaponModel(id){
     const pm=add(new THREE.SphereGeometry(0.05,12,8),gs,0,-0.17,0);pm.scale.set(1,0.8,1);
     for(let k=0;k<8;k++){const a=k/8*Math.PI*2;const r=add(new THREE.BoxGeometry(0.008,0.07,0.012),SM({color:0x8a9098,metalness:0.8,roughness:0.35}),Math.cos(a)*0.048,-0.17,Math.sin(a)*0.048);r.rotation.y=-a}
     for(const y of [0.3,0.5,0.7]){const s2=glow(0xffd23f,0.5);s2.visible=false;s2.position.set(0,y,0);s2.userData.hl=1;g.add(s2)}}
-  if(id==='dagger'){// left-hand gold dagger (from Nate's picture): gold etched blade, curved gold guard, ridged gold grip, round pommel
+  if(id==='dagger'){// left-hand gold dagger (from N's picture): gold etched blade, curved gold guard, ridged gold grip, round pommel
     const c=document.createElement('canvas');c.width=64;c.height=256;const x=c.getContext('2d');
     const gr=x.createLinearGradient(0,0,64,0);gr.addColorStop(0,'#8a6a2a');gr.addColorStop(0.3,'#f3d77e');gr.addColorStop(0.48,'#c9a447');gr.addColorStop(0.52,'#7a5a20');gr.addColorStop(0.72,'#e8c868');gr.addColorStop(1,'#80601f');x.fillStyle=gr;x.fillRect(0,0,64,256);
     x.strokeStyle='rgba(90,60,15,0.7)';x.lineWidth=1.2;for(let y=8;y<200;y+=14){x.beginPath();x.moveTo(32,y);x.bezierCurveTo(20,y+4,44,y+9,32,y+14);x.stroke();x.beginPath();x.arc(26,y+7,2,0,7);x.stroke();x.beginPath();x.arc(38,y+7,2,0,7);x.stroke()}
@@ -3487,7 +3487,7 @@ function weaponModel(id){
     add(new THREE.CylinderGeometry(0.07,0.07,0.14,8),SM({color:0x2a2a2e,metalness:0.7,roughness:0.4}),0,1.62,0);g.userData.blade=bm}
   if(id==='star'){const sh=new THREE.Shape();for(let k=0;k<8;k++){const a=k/8*Math.PI*2,r=k%2?0.07:0.3;k?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(r,0)}sh.closePath();const hole=new THREE.Path();hole.absarc(0,0,0.035,0,Math.PI*2,true);sh.holes.push(hole);
     const st=add(new THREE.ExtrudeGeometry(sh,{depth:0.02,bevelEnabled:true,bevelThickness:0.01,bevelSize:0.012,bevelSegments:1}),steel,0,0.3,0);st.rotation.z=Math.PI/8}
-  if(id==='snipe'){// sniper rifle (from Nate's picture): all dark gunmetal, long fluted barrel with a big muzzle brake, a huge scope with a glowing orange lens, bipod
+  if(id==='snipe'){// sniper rifle (from N's picture): all dark gunmetal, long fluted barrel with a big muzzle brake, a huge scope with a glowing orange lens, bipod
     const gm=SM({color:0x33373e,metalness:0.75,roughness:0.32}),bk=SM({color:0x141518,metalness:0.4,roughness:0.5}),lt=SM({color:0x5a6068,metalness:0.8,roughness:0.25}),gl=SM({color:0xff7a1a,emissive:0xff5a00,emissiveIntensity:1.2,roughness:0.1});
     add(new THREE.CylinderGeometry(0.03,0.036,1.0,12),gm,0,0.66,-0.05);/* barrel */
     for(const y of [0.4,0.5,0.6])add(new THREE.CylinderGeometry(0.04,0.04,0.05,12),lt,0,y,-0.05);/* barrel rings */
@@ -3507,12 +3507,12 @@ function weaponModel(id){
     add(new THREE.CylinderGeometry(0.035,0.035,0.06,10),lt,0,0.12,-0.28).rotation.x=Math.PI/2;/* turret on top */
     add(new THREE.CylinderGeometry(0.035,0.035,0.06,10),lt,0.08,0.12,-0.2).rotation.z=Math.PI/2;/* side turret */
     const lens=add(new THREE.CircleGeometry(0.085,16),gl,0,0.481,-0.2);lens.rotation.x=-Math.PI/2;g.add(Object.assign(glow(0xff7a1a,0.35),{}));g.children.at(-1).position.set(0,0.5,-0.2);
-    /* lens only glows while scoped in (Nate) */const lgS=g.children.at(-1);lgS.userData.scLens=1;g.userData.scGlow=on=>{gl.emissiveIntensity=on?1.2:0;gl.color.setHex(on?0xff7a1a:0x2a2018);lgS.visible=on&&curMap!=='desert'&&curMap!=='ocean'};g.userData.scGlow(false);
+    /* lens only glows while scoped in (N) */const lgS=g.children.at(-1);lgS.userData.scLens=1;g.userData.scGlow=on=>{gl.emissiveIntensity=on?1.2:0;gl.color.setHex(on?0xff7a1a:0x2a2018);lgS.visible=on&&curMap!=='desert'&&curMap!=='ocean'};g.userData.scGlow(false);
     for(const y of [0.0,0.26])add(new THREE.BoxGeometry(0.04,0.05,0.1),bk,0,y,-0.12);/* scope mounts */
     for(const x of [0.045,-0.045]){const l=add(new THREE.CylinderGeometry(0.012,0.012,0.26,5),bk,x,0.88,0.1);l.rotation.x=0.5;l.rotation.z=x>0?-0.25:0.25}/* bipod */
   }
   if(id==='wings'){const wp=wingPair();wp.scale.setScalar(0.42);wp.position.y=0.3;wp.rotation.x=-Math.PI/2;g.add(wp);g.userData.handWings=true}
-  if(id==='xbow'){// mechanical crossbow (from Nate's picture): camo stock, black limbs out to the sides with wheels, string, scope on top
+  if(id==='xbow'){// mechanical crossbow (from N's picture): camo stock, black limbs out to the sides with wheels, string, scope on top
     const ct=document.createElement('canvas');ct.width=ct.height=64;{const x=ct.getContext('2d');x.fillStyle='#6b5a3e';x.fillRect(0,0,64,64);for(let i=0;i<40;i++){x.fillStyle=['#3e4a2a','#8a7650','#2a2418','#5a6a3a'][i%4];x.beginPath();x.ellipse(Math.random()*64,Math.random()*64,3+Math.random()*7,2+Math.random()*4,Math.random()*3,0,7);x.fill()}}
     const cm=SM({map:new THREE.CanvasTexture(ct),color:0x8a8a8a,roughness:0.85}),bk=SM({color:0x18191c,metalness:0.5,roughness:0.45}),lt=SM({color:0x6a7078,metalness:0.8,roughness:0.3}),st=SM({color:0xd8d0b8,roughness:0.9});
     add(new THREE.BoxGeometry(0.07,0.75,0.09),bk,0,0.42,-0.02);/* rail */
@@ -3581,7 +3581,7 @@ function makeFighter(o){
   add(rig,S(0.37),top,0,1.76,0,1.12,0.7,0.64);
   add(rig,new THREE.CylinderGeometry(0.39,0.34,0.62,28),vest,0,1.6,0,1,1,0.74);
   add(rig,S(0.38),vest,0,1.88,0,1.08,0.42,0.7);
-  if(o.style!=='hero')for(const x of [-0.16,0.16])add(rig,new THREE.BoxGeometry(0.17,0.2,0.08),vest,x,1.5,0.27);/* no stomach pockets on Nate's hero (default + angry skins) */
+  if(o.style!=='hero')for(const x of [-0.16,0.16])add(rig,new THREE.BoxGeometry(0.17,0.2,0.08),vest,x,1.5,0.27);/* no stomach pockets on N's hero (default + angry skins) */
   add(rig,new THREE.TorusGeometry(0.31,0.045,10,32),belt,0,1.23,0,1,1,0.78).rotation.x=Math.PI/2;
   add(rig,new THREE.BoxGeometry(0.11,0.08,0.04),M(0xb8a77a,{metalness:0.8,roughness:0.3}),0,1.23,0.25);
   for(const x of [-0.24,0.24])add(rig,new THREE.BoxGeometry(0.12,0.16,0.1),belt,x,1.17,0.16);
@@ -3594,11 +3594,11 @@ function makeFighter(o){
   if(o.style!=='hero')add(head,new THREE.BoxGeometry(0.05,0.08,0.06),skin,0,-0.02,0.19).rotation.x=-0.25;
   for(const x of [-0.18,0.18])add(head,S(0.045,12,8),skin,x,0,0,0.5,1,0.8);
   if(o.style==='hero'){
-    // original cartoon hero (Nate's pick): a bigger friendly head, messy hair tufts, a knitted scarf and a vest with crossed straps
-    // less cartoony (Nate): normal-size head, short swept hair instead of spikes
+    // original cartoon hero (N's pick): a bigger friendly head, messy hair tufts, a knitted scarf and a vest with crossed straps
+    // less cartoony (N): normal-size head, short swept hair instead of spikes
     head.scale.setScalar(0.9);const hm=M(o.hair,{roughness:0.75,normalMap:fabricN,normalScale:new THREE.Vector2(0.35,0.35)});
     add(head,S(0.212,32,16),hm,0,0.085,-0.025,0.97,0.86,1.02);/* hair cap, above the forehead */
-    {/* spiky hair, but more real (Nate): lots of short thin gelled spikes all over the top, pointing up and back */let sd=7;const rn=()=>((sd=(sd*16807)%2147483647)/2147483647);
+    {/* spiky hair, but more real (N): lots of short thin gelled spikes all over the top, pointing up and back */let sd=7;const rn=()=>((sd=(sd*16807)%2147483647)/2147483647);
      for(let i=0;i<20;i++){const u=rn(),v=rn(),th=u*Math.PI*2,ph=Math.acos(1-v*0.95),dx=Math.sin(ph)*Math.sin(th),dy=Math.cos(ph),dz=Math.sin(ph)*Math.cos(th);if(dz>0.75&&dy<0.55)continue;
        const L=0.07+rn()*0.06,t=add(head,new THREE.ConeGeometry(0.022+rn()*0.012,L,5),hm,dx*0.19,0.09+dy*0.165,-0.02+dz*0.2);
        const dir=new THREE.Vector3(dx*0.8,dy+0.5,dz*0.6-0.25).normalize();t.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);t.position.addScaledVector(dir,L*0.35)}}
@@ -3769,14 +3769,14 @@ function nearestEnemy(f){let b=null,bd=1e9;for(const o of F)if(foes(f,o)&&o.hp>0
 function shadowLOD(){for(const f of F){const far=f!==you&&Math.hypot(f.p.x-you.p.x,f.p.z-you.p.z)>32;if(f.farShadow!==far){f.farShadow=far;f.m.g.traverse(o=>{if(o.isMesh)o.castShadow=!far})}}}
 const dmgOf=(f,id)=>WEAPONS[id].dmg+(f===you?lvOf(id)*UPDMG:((f.ulv&&f.ulv[id])||0)*UPDMG+f.bonus);
 function botLv(f){f.bonus=f.brain&&f.brain.level==='weak'?-2:0;f.ulv={};if(f.brain)for(const id of IDS){const y=lvOf(id),r=Math.random(),bl=f.brain.level;
-  /* bot weapon levels (Nate): 50% one lower than yours, 30% one higher, 10% two lower (easy bot) or two higher (hard bot), else same */
+  /* bot weapon levels (N): 50% one lower than yours, 30% one higher, 10% two lower (easy bot) or two higher (hard bot), else same */
   let l=r<0.5?y-1:r<0.8?y+1:r<0.9?(bl==='easy'?y-2:bl==='hard'?y+2:y):y;f.ulv[id]=Math.max(0,Math.min(MAXLV,l))}}
 
 // ---------- projectiles & particles ----------
 const shots=[],parts=[];
 function glow(color,size){const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glowTex,color,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true}));s.scale.set(size,size,1);s.userData.glow=1;return s}
 let fireTexC=null;function fireTex(){if(fireTexC)return fireTexC;const N=256,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
-  // detailed fireball (from Nate's picture): swirly lava cracks, bright core, ragged flame edge, soft yellow glow
+  // detailed fireball (from N's picture): swirly lava cracks, bright core, ragged flame edge, soft yellow glow
   const G=32,grid=[];for(let i=0;i<G*G;i++)grid.push(Math.random());
   const vn=(u,v)=>{u=((u%G)+G)%G;v=((v%G)+G)%G;const i0=u|0,j0=v|0,i1=(i0+1)%G,j1=(j0+1)%G,fu=u-i0,fv=v-j0,su=fu*fu*(3-2*fu),sv=fv*fv*(3-2*fv),a=grid[j0*G+i0],b=grid[j0*G+i1],c2=grid[j1*G+i0],d=grid[j1*G+i1];return a+(b-a)*su+(c2-a)*sv+(a-b-c2+d)*su*sv};
   const fbm=(u,v)=>{let t=0,a=0.5,f=1;for(let o=0;o<5;o++){t+=a*vn(u*f,v*f);a*=0.5;f*=2.03}return t};
@@ -3805,12 +3805,12 @@ function shotMesh(id){
     const tr=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.06,1.6,8),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:0.55,depthWrite:false}));tr.rotation.x=Math.PI/2;tr.position.z=-0.95;g.add(tr)}
   if(id==='star'){const sh=new THREE.Shape();for(let k=0;k<8;k++){const a=k/8*Math.PI*2,r=k%2?0.1:0.42;k?sh.lineTo(Math.cos(a)*r,Math.sin(a)*r):sh.moveTo(r,0)}sh.closePath();const m=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:0.03,bevelEnabled:false}),SM({color:0xdfe5ee,metalness:0.7,roughness:0.25}));m.rotation.x=Math.PI/2;const sp=new THREE.Group();sp.add(m);g.add(sp);g.userData.spin=sp;g.add(glow(0xbfe0ff,0.9))}
   if(id==='wand'){g.add(glow(0xff7a1a,FB_LOOK*3.8));// fireball drawn as big as its hitbox: radius FB_R
-    // fireball from Nate's picture: swirly yellow-orange ball
+    // fireball from N's picture: swirly yellow-orange ball
     const fb=new THREE.Sprite(new THREE.SpriteMaterial({map:fireTex(),depthWrite:false,transparent:true}));fb.scale.set(FB_LOOK*2.5,FB_LOOK*2.5,1);fb.userData.fb=1;g.add(fb);
     const fb2=new THREE.Sprite(new THREE.SpriteMaterial({map:fireTex(),depthWrite:false,transparent:true,opacity:0.7,blending:THREE.AdditiveBlending}));fb2.scale.set(FB_LOOK*2,FB_LOOK*2,1);fb2.userData.fb=2;g.add(fb2);
     for(let t=1;t<=3;t++){const tl=new THREE.Sprite(new THREE.SpriteMaterial({map:fireTex(),depthWrite:false,transparent:true,opacity:0.75-0.18*t}));tl.userData.fb=10+t;tl.scale.setScalar(FB_LOOK*(2.2-0.45*t));g.add(tl)}}
-  if(id==='bow'){// wooden arrow (from Nate's picture): pale shaft, dark leaf tip, black bands, cream feathers; soft glow so you can still see it fly
-    g.add(glow(0xffd890,0.7));/* soft light back on the main map; ocean and pyramid maps hide every glow (Nate) */const shaftM=SM({color:0xe8b87a,roughness:0.6}),dk=SM({color:0x4a3a2a,metalness:0.5,roughness:0.4}),blk=SM({color:0x111111});
+  if(id==='bow'){// wooden arrow (from N's picture): pale shaft, dark leaf tip, black bands, cream feathers; soft glow so you can still see it fly
+    g.add(glow(0xffd890,0.7));/* soft light back on the main map; ocean and pyramid maps hide every glow (N) */const shaftM=SM({color:0xe8b87a,roughness:0.6}),dk=SM({color:0x4a3a2a,metalness:0.5,roughness:0.4}),blk=SM({color:0x111111});
     const sh=new THREE.Mesh(new THREE.CylinderGeometry(0.022,0.022,1.1,8),shaftM);sh.rotation.x=Math.PI/2;g.add(sh);
     const tip=new THREE.Mesh(new THREE.ConeGeometry(0.04,0.22,4),dk);tip.rotation.x=Math.PI/2;tip.position.z=0.66;tip.scale.set(1.3,1,0.5);g.add(tip);
     const neck=new THREE.Mesh(new THREE.CylinderGeometry(0.026,0.03,0.07,8),dk);neck.rotation.x=Math.PI/2;neck.position.z=0.53;g.add(neck);
@@ -3818,7 +3818,7 @@ function shotMesh(id){
     const fs=new THREE.Shape();fs.moveTo(0,0);fs.quadraticCurveTo(0.03,0.13,0.11,0.26);fs.lineTo(0,0.26);fs.lineTo(0,0);
     for(let k=0;k<3;k++){const f=new THREE.Mesh(new THREE.ShapeGeometry(fs),SM({color:k?0xc8743c:0xa85a2c,side:THREE.DoubleSide,roughness:0.9}));const fw=new THREE.Group();f.rotation.x=-Math.PI/2;f.position.z=-0.22;fw.add(f);fw.rotation.z=k*Math.PI*2/3;fw.children[0].position.set(0.02,0,-0.22);g.add(fw)}
     const nock=new THREE.Mesh(new THREE.CylinderGeometry(0.028,0.024,0.05,8),SM({color:0xe8e0cc}));nock.rotation.x=Math.PI/2;nock.position.z=-0.56;g.add(nock)}
-  if(id==='ice'){// spiky ice ball (from Nate's picture): white frosty core with blue crystal shards; tips reach ICE_LOOK, same as the hitbox and aim
+  if(id==='ice'){// spiky ice ball (from N's picture): white frosty core with blue crystal shards; tips reach ICE_LOOK, same as the hitbox and aim
     const sp=new THREE.Group();sp.userData.spin=1;g.add(sp);
     sp.add(new THREE.Mesh(new THREE.IcosahedronGeometry(ICE_LOOK*0.78,2),new THREE.MeshStandardMaterial({color:0xeaf8ff,emissive:0x8fd8ff,emissiveIntensity:0.45,roughness:0.35,flatShading:true})));
     const cols=[0x2f9cf0,0x56b8ff,0x8fd4ff,0x1f7fe0,0xbfe9ff];const up=new THREE.Vector3(0,1,0);
@@ -3881,10 +3881,10 @@ function shoot(f,id,dmg){
   addShot(f,id,dmg,pos,vel,W.range,sc);
 }
 const SG={n:5,spread:0.11,bonus:5};let hudCw=0;
-// bomb aim (Nate): a dotted line showing the path the bomb will fly, grey while it reloads, green when you can throw. Same maths as shoot()
+// bomb aim (N): a dotted line showing the path the bomb will fly, grey while it reloads, green when you can throw. Same maths as shoot()
 const BDOTS=70,bombDots=new THREE.InstancedMesh(new THREE.SphereGeometry(0.11,8,6),new THREE.MeshBasicMaterial({color:0xffffff,toneMapped:false,transparent:true,opacity:0.9,depthWrite:false}),BDOTS);bombDots.visible=false;bombDots.frustumCulled=false;bombDots.renderOrder=3;scene.add(bombDots);
 const bdM=new THREE.Matrix4(),bdP=new THREE.Vector3(),bdV=new THREE.Vector3();
-// bomb aim. Inside max range: lands where you aim. Aim higher than max range (Nate): it goes higher and takes longer to come down,
+// bomb aim. Inside max range: lands where you aim. Aim higher than max range (N): it goes higher and takes longer to come down,
 // and the higher you aim the closer it lands; straight up = very high and lands on top of you
 function bombAimRaw(){const W=WEAPONS.bomb,rg=W.range||24;cam.updateMatrixWorld();const o=cam.position.clone(),d=new THREE.Vector3(0,0.16,0.5).unproject(cam).sub(o).normalize();
   let best=1e9,gr=false;if(d.y<-1e-3){const t=(0.2-o.y)/d.y;if(t>0){best=t;gr=true}}
@@ -3896,7 +3896,7 @@ function bombAimRaw(){const W=WEAPONS.bomb,rg=W.range||24;cam.updateMatrixWorld(
   // past max range: how far above the max-range angle you are aiming (0..1), up to pointing straight up
   const camBack=Math.hypot(o.x-you.p.x,o.z-you.p.z),e=Math.asin(Math.max(-1,Math.min(1,d.y))),e0=Math.atan2(0.2-o.y,rg+camBack),u=Math.max(0,Math.min(1,(e-e0)/(1.45-e0)));
   const L=rg*(1-u),P=you.p.clone().addScaledVector(fw,L);P.y=0.25;return {P,T:rg/W.speed+(3.4-rg/W.speed)*Math.sqrt(u)}}
-// max-range stop (Nate): with the bomb, the aim sticks for a moment at max range; push a bit more to go past it
+// max-range stop (N): with the bomb, the aim sticks for a moment at max range; push a bit more to go past it
 let bombPush=0;
 function bombDetent(np){if(state!=='play'||you.load[you.slot]!=='bomb'||you.bEdge==null){bombPush=0;return np}
   const dp=np-camPitch,ne=you.bEdge-dp;/* looking up = pitch goes down = aim angle goes up */
@@ -3928,10 +3928,10 @@ function addShot(f,id,dmg,pos,vel,rng,sc,gid,extra){
     // desert: a bigger ball of fire (2 m across), with a softer glow so the bright sand doesn't wash it out
   const dz=curMap==='desert'&&id==='wand';if(dz){for(const c of mesh.children){if(c.isSprite){c.scale.set(2.6,2.6,1);c.material.opacity=0.6}else if(c.isMesh)c.scale.setScalar(1.9)}
     const outer=new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshBasicMaterial({color:0xff7a1a,transparent:true,opacity:0.65,depthWrite:false}));mesh.add(outer)}
-  /* shot glow (Nate): yours none, teammates light green, enemies red; no glow for anyone on the ocean or desert maps */
+  /* shot glow (N): yours none, teammates light green, enemies red; no glow for anyone on the ocean or desert maps */
   const teamCol=f===you||curMap==='desert'||curMap==='ocean'?0:mode==='knockout'&&f.team&&f.team===you.team?0x8dff9a:0xff2a1a;
   if(teamCol){const gl=glow(teamCol,3);gl.scale.multiplyScalar(id==='wave'?1:1/2.2);mesh.add(gl)}
-  const noGlow=curMap==='desert'||curMap==='ocean';if(noGlow)mesh.traverse(c=>{if(c.userData.glow)c.visible=false});/* ocean + pyramid maps: no glow on any weapon (Nate) */
+  const noGlow=curMap==='desert'||curMap==='ocean';if(noGlow)mesh.traverse(c=>{if(c.userData.glow)c.visible=false});/* ocean + pyramid maps: no glow on any weapon (N) */
   const light=!noGlow&&(id==='wand'||id==='ice'||id==='wave'||id==='bow')?fireLights.find(l=>!l.userData.busy):null;
   if(light){light.userData.busy=true;light.color.setHex(id==='wand'?0xff7a2a:id==='bow'?0xff2a2a:0x6fd0ff);light.intensity=(id==='wand'?3:id==='bow'?2.5:1.5)*(curMap==='desert'?0.35:1);light.position.copy(mesh.position)}
   const bub=addBub;addBub=false;if(bub){mesh.add(glow(0x6fd0ff,2.2))}
@@ -3942,7 +3942,7 @@ function addShot(f,id,dmg,pos,vel,rng,sc,gid,extra){
 const spritePool=[];
 // ice hit: a bright burst, flying sparks, and ice shards that fall to the floor and shrink until they're gone
 const iceBits=[];let iceBitGeo=null,iceBitMats=null;
-// ---------- bomb: mini mushroom cloud (from Nate's picture). Just for looks (no damage); see-through, but it hides things a little ----------
+// ---------- bomb: mini mushroom cloud (from N's picture). Just for looks (no damage); see-through, but it hides things a little ----------
 let mushTexC=null;function mushTex(){if(mushTexC)return mushTexC;const N=128,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');
   for(let i=0;i<16;i++){const a=Math.random()*Math.PI*2,r=Math.random()*28,cx=64+Math.cos(a)*r,cy=64+Math.sin(a)*r,R=18+Math.random()*22,gr=x.createRadialGradient(cx,cy,0,cx,cy,R);
     const v=200+Math.floor(Math.random()*55);gr.addColorStop(0,`rgba(${v},${v},${v},0.55)`);gr.addColorStop(0.6,`rgba(${v-40},${v-40},${v-40},0.3)`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,N,N)}
@@ -3983,7 +3983,7 @@ function puff(pos,color,n,speed,size,life){
 }
 let shake=0;
 function hurt(target,dmg,from,kb=9,slow=0,by=null,crit=false){
-  if(by&&by!==target&&by.load&&by.load[by.slot]==='wings'&&!WG.crater&&kb>=20){target.wkb={by,t:1.2,want:null};target.noAtk=1.1}/* no message (Nate) *//* flap hit: watch for a slam */
+  if(by&&by!==target&&by.load&&by.load[by.slot]==='wings'&&!WG.crater&&kb>=20){target.wkb={by,t:1.2,want:null};target.noAtk=1.1}/* no message (N) *//* flap hit: watch for a slam */
   if(crit&&by===you&&target!==you&&curMap==='ocean'&&state==='play'&&you.onKeep&&!MZ.busy&&Math.hypot(you.p.x,you.p.z)>arenaR+0.3)setTimeout(enterBeach,0);/* ocean secret */
   if(target.hp<=0||target.ghost||(by&&by.ghost)||state!=='play')return;
   if(by&&!foes(by,target))return;
@@ -4341,7 +4341,7 @@ function attack(f){
       if(over.has(o)&&id!=='nunchuk')continue;// aimed over their head: the swing hits the air
       if(d<reach&&Math.abs(o.p.y-f.p.y)<2.6&&(id==='nunchuk'||to.normalize().dot(fw)>0.15)){const hd=heads.has(o);if(foes(f,o)){dHit=true;if(hMax){o.slamUntil=performance.now()+900;o.slamBy=f}}if(hd)puff(o.p.clone().setY(o.p.y+2.35),0xff3df0,10,4,0.8,0.4);hurt(o,dmg2+(hd?(o.skin==='knight'?3:5):0),f.p,W.kb,0,f,hd)}}
     if(over.size&&id!=='nunchuk'){const ap=f.p.clone().addScaledVector(fw,W.reach*0.7);ap.y=f.p.y+1.6+Math.sin(f.aimP||0)*W.reach*0.7;puff(ap,0xffffff,6,2.5,0.5,0.3)}
-    /* daggers only (Nate): 1st stab that hits = -2 health for you, 2nd stab that hits = +2 */if(id==='dagger'&&dHit&&f.hp>0){if(dL){f.hp=Math.min(100,f.hp+2);selfNum(f,'+2','#3dff6a');puff(f.p.clone().setY(f.p.y+1.6),0x5dff8a,5,1.5,0.5,0.5)}else{f.hp=Math.max(1,f.hp-2);selfNum(f,'-2','#b45cff');puff(f.p.clone().setY(f.p.y+1.6),0xff3a3a,5,1.5,0.5,0.5)}}
+    /* daggers only (N): 1st stab that hits = -2 health for you, 2nd stab that hits = +2 */if(id==='dagger'&&dHit&&f.hp>0){if(dL){f.hp=Math.min(100,f.hp+2);selfNum(f,'+2','#3dff6a');puff(f.p.clone().setY(f.p.y+1.6),0x5dff8a,5,1.5,0.5,0.5)}else{f.hp=Math.max(1,f.hp-2);selfNum(f,'-2','#b45cff');puff(f.p.clone().setY(f.p.y+1.6),0xff3a3a,5,1.5,0.5,0.5)}}
     if(id==='nunchuk')for(let k=0;k<10;k++){const a=k/10*Math.PI*2;puff(f.p.clone().add(new THREE.Vector3(Math.sin(a)*2.6,1.2,Math.cos(a)*2.6)),0xffe0a0,1,1.5,0.6,0.3)}
     if(id==='hammer'){if(f===you||Math.hypot(f.p.x-you.p.x,f.p.z-you.p.z)<15)shake=Math.max(shake,f===you?0.2:0.1);puff(f.p.clone().addScaledVector(fw,1.8).setY(0.2),0xbba888,12,4,1.2,0.5)}
     for(const o of F)if(o!==f&&foes(f,o)&&inDome(f,o))puff(o.p.clone().setY(o.p.y+1.2),0x8fe0ff,8,3,0.8,0.5);
@@ -4559,7 +4559,7 @@ function botThink(f,dt){
   }else if(!brain.target||brain.target.hp<=0||brain.t<=0){const n=nearestEnemy(f);if(n!==brain.target){brain.target=n;if(n)brain.prev.copy(n.p);brain.vel.set(0,0,0)}}
   if(brain.level==='dummy'){brain.target=null;return ZERO}
   const o=brain.target;if(!o)return ZERO;
-  if(brain.mix){brain.mixT=(brain.mixT||0)-0.016;if(brain.mixT<=0){brain.mixT=rnd(1.5,3);brain.level=Math.random()<.5?'hard':'easy'}}/* mixed bot (Nate): half easy, half hard */
+  if(brain.mix){brain.mixT=(brain.mixT||0)-0.016;if(brain.mixT<=0){brain.mixT=rnd(1.5,3);brain.level=Math.random()<.5?'hard':'easy'}}/* mixed bot (N): half easy, half hard */
   const hard=brain.level==='hard',weak=brain.level==='weak';
   if(mode==='royale'&&Math.hypot(o.p.x-f.p.x,o.p.z-f.p.z)>45){ // nobody close: roam toward the middle
     brain.t-=dt;if(brain.t<=0){brain.t=1;brain.wander.set(rnd(-30,30),0,rnd(-30,30)).sub(f.p).setY(0).normalize()}
@@ -4653,7 +4653,7 @@ const PYR_FREE=3; // raise this number to give everyone 1 more free go
 function rollMap(free){if(FORCE_MAP||DESERT_ON||online||MP.on)return;if(practiceRun||mode==='practice'){if(Math.random()<0.10)setMap('ocean');return}/* never the pyramid map in practice *//* never the pyramid map in practice */let d=Math.random()<0.05;if(free&&(save.pyrV||(save.pyr1?1:0))<PYR_FREE){save.pyrV=PYR_FREE;store();d=true}if(d)setMap('desert');else if(Math.random()<0.10/0.95)setMap('ocean')/* 10% of all matches: the Ocean map */}
 function makeRoyBots(){if(royBots.length)return;for(let i=0;i<9;i++){const L=LOOKS[i];const b=newFighter(makeFighter({style:i%3===1?'hero':'bot',skin:[0xd9a27e,0x8a6448,0xc48a62,0xf0c8a0][i%4],top:L[0],vest:L[1],vestMetal:i%3===1?0:0.5,vestRough:0.4,pants:L[2],glove:0x1a1a1a,boot:0x1a1a1a,helmet:L[1],visor:L[3],hair:[0x2b1a10,0x6a4020,0x111111][i%3],domeCol:L[3]}));b.name=NAMES[i];royBots.push(b)}}
 // bots use weapons you've unlocked; 40% of the time one of their two is a weapon you haven't unlocked yet
-// bot weapons (Nate): for each slot 50% one you are using, 30% one you have but are not using,
+// bot weapons (N): for each slot 50% one you are using, 30% one you have but are not using,
 // 10% one you don't have (never a secret weapon), else any weapon you could see (no secrets unless you own them)
 function randLoad(){const mine=save.load.filter(id=>owns(id)),have=IDS.filter(id=>owns(id)&&!mine.includes(id)),lock=IDS.filter(id=>!owns(id)&&!SECRET.includes(id)),any=IDS.filter(id=>owns(id)||!SECRET.includes(id));
   const out=[];for(let k=0;k<2;k++){const r=Math.random(),want=r<0.5?mine:r<0.8?have:r<0.9?lock:any;
@@ -4853,7 +4853,7 @@ function start(level,opp){if(opp)practiceRun=false;
 function finish(won,left){
   state='over';if(!left&&!practiceRun)lgResult(won);
   if(online){netReady=false;sendNet()}
-  const earned=left||practiceRun?0:won?(bot.remote?12:brain.level==='hard'?8:5):-2;/* bot wins pay half (Nate) *//* online 1v1 win: 12 */
+  const earned=left||practiceRun?0:won?(bot.remote?12:brain.level==='hard'?8:5):-2;/* bot wins pay half (N) *//* online 1v1 win: 12 */
   save.coins=Math.max(0,save.coins+earned);store();
   showMsg(won?'K.O.!':'DOWN!',2);
   setTimeout(()=>{
@@ -4990,7 +4990,7 @@ function loadTiny(code){const s=String(code).toUpperCase().replace(/[^0-9A-Z]/g,
   SC_DEF.forEach((id,i)=>{if(dl[i]>0)save.lv[id]=dl[i]});SC_OPT.forEach((id,i)=>{if(op[i]>1)save.lv[id]=op[i]-1});
   const a=Math.floor(ld/(IDS.length-1)),r=ld%(IDS.length-1),b=r>=a?r+1:r;save.load=[IDS[a],IDS[b]].filter(id=>save.owned.includes(id));if(save.load.length<2)save.load=['wand','sword'];
   save.skins=SC_SK.filter((k,i)=>ks&(1<<i));save.skin=eq>0&&save.skins.includes(SC_SK[eq-1])?SC_SK[eq-1]:'';applySkin();store();return true}
-// 6-letter cloud code (Nate): your whole save, name and league stats ride along in your league row, locked with the code.
+// 6-letter cloud code (N): your whole save, name and league stats ride along in your league row, locked with the code.
 // The row only holds a fingerprint of the code, so reading the league does not show anyone's code.
 const CC_AB='23456789ABCDEFGHJKMNPQRSTUVWXYZ';/* no 0/O, 1/I/L: easy to read out */
 function ccHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
@@ -5132,7 +5132,7 @@ async function joinRoom(code){
 // ----- quick match: meet anyone in a shared lobby, pair up, then move to a private room -----
 let lobby=null,qmT=null,qmRoomT=0;
 function qmStop(){if(qmT){clearInterval(qmT);qmT=null}if(lobby){lobby.leave().catch(()=>{});lobby=null}}
-// play time matching (Nate): people who have played a similar amount go together. A big gap only happens after a long wait
+// play time matching (N): people who have played a similar amount go together. A big gap only happens after a long wait
 function myPT(){return Math.round((save.st&&save.st.pt||0)+(save.oldSt&&save.oldSt.pt||0))}
 function ptClose(a,b){a=(+a||0)+600;b=(+b||0)+600;return Math.max(a,b)/Math.min(a,b)<=2.5}
 function qmHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
@@ -5260,7 +5260,7 @@ function mpBegin(seq,ro){
     if(MP.human.has(s)){f.remote=true;f.brain=null;f.name='Player '+(ro.indexOf(MP.peerOf[s])+1);f.load=['wand','sword']}
     else{f.name=NAMES[s%NAMES.length];f.remote=!MP.host;if(!MP.host){f.brain=null}}
     f.netP.copy(f.p);f.netYaw=f.yaw;f.netMv=0}
-  if(MP.mode==='knockout'&&MP.host&&MP.human.size===3&&KN===3){/* 3 real players (Nate): 2 together get an easy bot; the one alone gets a hard bot and a mixed (easy+hard) bot */
+  if(MP.mode==='knockout'&&MP.host&&MP.human.size===3&&KN===3){/* 3 real players (N): 2 together get an easy bot; the one alone gets a hard bot and a mixed (easy+hard) bot */
     const tm=s=>s<KN?0:1,hc=[0,0];for(const s of MP.human)hc[tm(s)]++;const lone=hc[0]<hc[1]?0:1;let k=0;
     for(let s=0;s<MPN(MP.mode);s++){const f=MP.slots[s];if(MP.human.has(s)||f===you)continue;
       if(tm(s)===lone){const mx=k++>0;f.brain=newBrain(mx?'easy':'hard');if(mx)f.brain.mix=true}else f.brain=newBrain('easy');botLv(f)}}
@@ -5361,7 +5361,7 @@ function lgTrack(dt){if(FREE_COINS){lgCoins=save.coins}/* infinite coins event: 
   if(state==='play'||state==='maze'){save.st.pt+=dt;LG.ptAcc=(LG.ptAcc||0)+dt;if(LG.ptAcc>30){LG.ptAcc=0;LG.dirty=true;store()}}
   const ow=save.owned.join(',');if(LG.ownK!==ow){if(LG.ownK!==undefined)LG.ownSoon=true;LG.ownK=ow}
   if(LG.dirty&&performance.now()-LG.lastW>45000||LG.ownSoon&&performance.now()-LG.lastW>3000){LG.ownSoon=false;lgWrite()}}
-// League restart (Nate): season 2. Everyone starts from 0; old stats are kept in save.oldSt. Rows from before the restart are not shown
+// League restart (N): season 2. Everyone starts from 0; old stats are kept in save.oldSt. Rows from before the restart are not shown
 const LG_SEASON=2;
 if(save.lgS!==LG_SEASON){save.oldSt=save.st;save.st={pt:0,cg:0,cl:0,w:0,l:0};save.lgS=LG_SEASON;try{store()}catch(e){}}
 // only count a match in the league if at least half of the players in it are real people (you count as one)
@@ -5403,7 +5403,7 @@ function lgClose(){LG.open=false;$('league').style.display='none'}
 function lgRender(){const box=$('lgrows');box.textContent='';const note=$('lgnote'),det=$('lgdet');det.textContent='';
   const rows=[...LG.rows.entries()].filter(([,v])=>v&&typeof v.nm==='string'&&v.s===LG_SEASON).map(([id,v])=>({id,nm:cleanName(v.nm)||'Player',pt:+v.pt||0,cg:+v.cg||0,cl:+v.cl||0,w:+v.w||0,l:+v.l||0,wp:Array.isArray(v.wp)?v.wp.filter(x=>WEAPONS[x]):[]}));
   {const mine={id:LG.uid,nm:save.name,pt:save.st.pt,cg:save.st.cg,cl:save.st.cl,w:save.st.w,l:save.st.l,wp:save.owned.filter(x=>WEAPONS[x])};const k=rows.findIndex(r=>r.id===LG.uid);if(LG.uid&&save.name){if(k>=0)rows[k]=mine;else rows.push(mine)}}
-  rows.sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.w-a.w||b.pt-a.pt);/* top = most wins minus losses (Nate) */
+  rows.sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.w-a.w||b.pt-a.pt);/* top = most wins minus losses (N) */
   const sel=LG.sel&&rows.find(r=>r.id===LG.sel);$('lghd').style.display=sel?'none':'';
   if(sel){lgDetail(sel,rows.indexOf(sel)+1);return}
   note.textContent=!LG.db?'The league could not load here. You need to be signed in.':!save.name?'Pick a name in the top left of the menu to join the league!':LG.noWrite?'You can see the league, but this account cannot be added to it.':!LG.loaded?'Loading...':'';
@@ -5522,11 +5522,11 @@ function frame(now){
     if(s.id==='star'&&s.mesh.userData.spin)s.mesh.userData.spin.rotation.y=s.age*28;
     if(s.id==='wand'&&Math.random()<(curMap==='desert'?0.4:0.8))puff(sp.clone(),0xff6a10,1,0.8,curMap==='desert'?0.6:1.1,0.35);
     if(s.teamCol&&Math.random()<0.7)puff(sp.clone(),s.teamCol,1,0.3,1.3,0.35);
-    /* every ranged shot knocks out the tree leaves it touches (Nate); fire wand burns the ones around it black, ice staff freezes them blue */
+    /* every ranged shot knocks out the tree leaves it touches (N); fire wand burns the ones around it black, ice staff freezes them blue */
     {const lr=(s.id==='wand'?FB_R:s.id==='ice'?ICE_R:s.id==='wave'?1.2:s.id==='boom'?0.6:0.5)*(s.sc||1),ed=s.id==='wand'?LEAF_BURNT:s.id==='ice'?LEAF_ICE:null;
      if(curMap==='main'&&sp.y>2&&sp.y<16){const lp=s.lp||sp,dd=lp.distanceTo(sp),n=Math.min(10,Math.max(1,Math.ceil(dd/(lr*0.8))));for(let j=1;j<=n;j++)leafBurn(lp.clone().lerp(sp,j/n),lr,ed)}
      (s.lp||(s.lp=new THREE.Vector3())).copy(sp)}/* swept along the path, so fast thin shots don't skip leaves */
-    if(s.id==='bow')puff(sp.clone(),0xff3a2a,1,0.3,0.9,0.4);/* little red sparks behind the arrow (Nate: keep) */
+    if(s.id==='bow')puff(sp.clone(),0xff3a2a,1,0.3,0.9,0.4);/* little red sparks behind the arrow (N: keep) */
     if(s.id==='ice'&&Math.random()<0.4)puff(sp.clone(),0x8fe0ff,1,0.5,0.6,0.3);
     let dead=s.id==='bomb'?false:s.id==='boom'?(s.back&&sp.distanceTo(s.owner.p.clone().setY(s.owner.p.y+1.6))<1.6)||s.dist>s.range*3.5:s.dist>(s.homing?s.range*1.6:s.range);
     if(s.id!=='boom'){for(const c of pillars)if(Math.hypot(sp.x-c.x,sp.z-c.z)<c.r+0.2&&sp.y<c.h)dead=true}
@@ -5540,7 +5540,7 @@ function frame(now){
     if(!dead&&!(s.back?(s.hitBack||s.noBack):s.hit))for(const target of F){
       const sr0=(s.id==='wand'?FB_R:s.id==='ice'?ICE_R:0.35)*(s.sc||1),ck=crK(target),tolV=(s.id==='wand'?FB_R+0.6:s.id==='ice'?ICE_R+0.6:1.4)-1.4+1.4*ck;
       /* same rules as melee: it misses only when none of the shot touches the head (shot fully above the head) */
-      /* bow (Nate): the hitbox is the arrow you see, from its feathers (1.2 m behind) to its tip (1.7 m ahead), plus about a body width */
+      /* bow (N): the hitbox is the arrow you see, from its feathers (1.2 m behind) to its tip (1.7 m ahead), plus about a body width */
       let hx=sp.x,hz=sp.z;if(s.id==='bow'){const vl=Math.hypot(s.vel.x,s.vel.z)||1,ux=s.vel.x/vl,uz=s.vel.z/vl,k=Math.max(-1.25,Math.min(1.7,(target.p.x-sp.x)*ux+(target.p.z-sp.z)*uz));hx=sp.x+ux*k;hz=sp.z+uz*k}
       if(!foes(s.owner,target)||target.hp<=0||!(Math.hypot(hx-target.p.x,hz-target.p.z)<hitR&&sp.y-(target.p.y+1.3*ck)>-tolV&&(sp.y-target.p.y)-sr0<=2.7*ck))continue;
       (s.hitT||(s.hitT=new Set())).add(target);const sr=(s.id==='wand'?FB_R:s.id==='ice'?ICE_R:0.35)*(s.sc||1),ry=sp.y-target.p.y,onHead=Math.max(0,Math.min(ry+sr,2.7*ck)-Math.max(ry-sr,2.0*ck))/(2*sr),vh=Math.hypot(s.vel.x,s.vel.z)||1,side=Math.abs((target.p.x-sp.x)*s.vel.z-(target.p.z-sp.z)*s.vel.x)/vh,head=s.id!=='bomb'&&side<1.0&&(onHead>=0.25||(onHead>0&&ry-sr>=2.0*ck)),/* a tiny bit on the head counts if none of the shot is below the head */hb=head?(target.skin==='knight'?3:5):0;
@@ -5593,8 +5593,8 @@ function frame(now){
   headBars(w,h);
   if(msgT>0){msgT-=dt;if(msgT<=0)$('msg').textContent=''}
   if(mblur){let dy=camYaw-mbYaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));const dp=camPitch-mbPitch;mbYaw=camYaw;mbPitch=camPitch;
-    const fv=cam.fov*Math.PI/180,fh=2*Math.atan(Math.tan(fv/2)*cam.aspect),cl=v=>Math.max(-0.006,Math.min(0.006,v)),vx=cl(dy/fh*0.12),vy=cl(dp/fv*0.12);/* way less blur (Nate): about 1/4 */
-    mblur.enabled=false;/* motion blur taken away (Nate) */mblur.uniforms.vel.value.set(vx,vy)}
+    const fv=cam.fov*Math.PI/180,fh=2*Math.atan(Math.tan(fv/2)*cam.aspect),cl=v=>Math.max(-0.006,Math.min(0.006,v)),vx=cl(dy/fh*0.12),vy=cl(dp/fv*0.12);/* way less blur (N): about 1/4 */
+    mblur.enabled=false;/* motion blur taken away (N) */mblur.uniforms.vel.value.set(vx,vy)}
   if(composer)composer.render();else R.render(scene,cam);
   requestAnimationFrame(frame);
 }
