@@ -4965,16 +4965,62 @@ function loadShort(code){const s=String(code).toUpperCase().replace(/[^0-9A-Z]/g
   save.coins=coins;if(FREE_COINS){save.realCoins=coins;save.coins=999999}save.owned=[...SC_DEF,...SC_OPT.filter((id,i)=>ow[i])];save.lv={};IDS.forEach((id,i)=>{if(lv[i]>0&&lv[i]<=MAXLV)save.lv[id]=lv[i]});
   save.load=[IDS[la],IDS[lb]].filter(id=>save.owned.includes(id));if(save.load.length<2||save.load[0]===save.load[1])save.load=['wand','sword'];
   save.skins=SC_SK.filter((k,i)=>sk[i]);save.skin=eq>0&&save.skins.includes(SC_SK[eq-1])?SC_SK[eq-1]:'';applySkin();store();return true}
-function loadCode(code){try{if(loadShort(code))return true;const m=String(code).trim().match(/^UF1-([A-Za-z0-9+/]+)-([a-z0-9]+)$/);if(!m)return false;
+// 15-character offline code: each extra weapon is one of 7 states (not owned, or owned at level 0-5)
+function tinyCode(){let n=0n;const push=(v,r)=>{n=n*BigInt(r)+BigInt(Math.max(0,Math.min(r-1,v|0)))};
+  push(Math.min(99999,FREE_COINS&&save.realCoins!=null?save.realCoins:save.coins),100000);
+  for(const id of SC_DEF)push(Math.min(MAXLV,save.lv[id]||0),MAXLV+1);
+  for(const id of SC_OPT)push(save.owned.includes(id)?1+Math.min(MAXLV,save.lv[id]||0):0,MAXLV+2);
+  const la=save.load.length===2&&save.load[0]!==save.load[1]?save.load:['wand','sword'];const a=IDS.indexOf(la[0]),b=IDS.indexOf(la[1]);push(a*(IDS.length-1)+(b>a?b-1:b),IDS.length*(IDS.length-1));
+  const ks=(save.skins.includes('knight')?1:0)+(save.skins.includes('angry')?2:0),eq=SC_SK.indexOf(save.skin)+1;push(ks,4);push(eq,3);
+  const c=(n^(n>>13n))%31n,N=n*31n+c;let s=N.toString(36).toUpperCase();if(s.length>15)return null;s=s.padStart(15,'0');return s.slice(0,5)+'-'+s.slice(5,10)+'-'+s.slice(10)}
+function loadTiny(code){const s=String(code).toUpperCase().replace(/[^0-9A-Z]/g,'');if(s.length!==15)return false;
+  let N=0n;for(const ch of s)N=N*36n+BigInt(parseInt(ch,36));const c=N%31n;let n=N/31n;if(((n^(n>>13n))%31n)!==c)return false;
+  const pop=r=>{const v=Number(n%BigInt(r));n=n/BigInt(r);return v};
+  const eq=pop(3),ks=pop(4),ld=pop(IDS.length*(IDS.length-1));const op=SC_OPT.map(()=>0);for(let i=SC_OPT.length-1;i>=0;i--)op[i]=pop(MAXLV+2);
+  const dl=SC_DEF.map(()=>0);for(let i=SC_DEF.length-1;i>=0;i--)dl[i]=pop(MAXLV+1);const coins=pop(100000);if(n!==0n)return false;
+  save.coins=coins;if(FREE_COINS){save.realCoins=coins;save.coins=999999}save.owned=[...SC_DEF,...SC_OPT.filter((id,i)=>op[i]>0)];save.lv={};
+  SC_DEF.forEach((id,i)=>{if(dl[i]>0)save.lv[id]=dl[i]});SC_OPT.forEach((id,i)=>{if(op[i]>1)save.lv[id]=op[i]-1});
+  const a=Math.floor(ld/(IDS.length-1)),r=ld%(IDS.length-1),b=r>=a?r+1:r;save.load=[IDS[a],IDS[b]].filter(id=>save.owned.includes(id));if(save.load.length<2)save.load=['wand','sword'];
+  save.skins=SC_SK.filter((k,i)=>ks&(1<<i));save.skin=eq>0&&save.skins.includes(SC_SK[eq-1])?SC_SK[eq-1]:'';applySkin();store();return true}
+// 6-letter cloud code (Nate): your whole save, name and league stats ride along in your league row, locked with the code.
+// The row only holds a fingerprint of the code, so reading the league does not show anyone's code.
+const CC_AB='23456789ABCDEFGHJKMNPQRSTUVWXYZ';/* no 0/O, 1/I/L: easy to read out */
+function ccHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677)}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+(h1>>>0).toString(36)}
+function ccNorm(c){return String(c||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1')}
+function ccXor(str,code){let x=parseInt(ccHash('k'+code).slice(0,6),36)>>>0;let o='';for(let i=0;i<str.length;i++){x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;o+=String.fromCharCode(str.charCodeAt(i)^(x&255))}return o}
+function ccPack(){if(!save.cc)return null;const d={c:FREE_COINS&&save.realCoins!=null?save.realCoins:save.coins,l:save.lv,o:save.owned,d:save.load,s:save.skins,k:save.skin,n:save.name||'',st:save.st,os:save.oldSt||null,g:LG_SEASON};
+  const j=JSON.stringify(d);return btoa(ccXor(unescape(encodeURIComponent(j)),save.cc))}
+function ccLoad(code){const c=ccNorm(code);if(c.length!==6)return 0;if(!LG.db)return -1;if(!LG.loaded)return -2;const h=ccHash('h'+c);let best=null;
+  for(const [,v] of LG.rows)if(v&&v.h===h&&typeof v.sv==='string'&&(!best||(+v.t||0)>(+best.t||0)))best=v;if(!best)return -3;
+  let d;try{d=JSON.parse(decodeURIComponent(escape(ccXor(atob(best.sv),c))))}catch(e){return -3}if(!d||typeof d.c!=='number'||!Array.isArray(d.o))return -3;
+  const owned=[...new Set(['wand','sword',...d.o.filter(id=>WEAPONS[id])])],lv={};for(const id of owned){const v=d.l&&d.l[id];if(Number.isInteger(v)&&v>0)lv[id]=Math.min(MAXLV,v)}
+  save.coins=Math.max(0,Math.min(1e6,Math.floor(d.c)));if(FREE_COINS){save.realCoins=save.coins;save.coins=999999}save.owned=owned;save.lv=lv;
+  save.load=(Array.isArray(d.d)?d.d:[]).filter(id=>owned.includes(id)).slice(0,2);if(save.load.length<2)save.load=['wand','sword'];
+  save.skins=Array.isArray(d.s)?[...new Set(d.s.filter(k=>SKINS[k]))]:[];save.skin=save.skins.includes(d.k)?d.k:'';applySkin();
+  const n=cleanName(d.n);if(n)save.name=n;const num=x=>Math.max(0,+x||0);
+  if(d.g===LG_SEASON&&d.st&&typeof d.st==='object'){save.st={pt:num(d.st.pt),cg:num(d.st.cg),cl:num(d.st.cl),w:num(d.st.w)|0,l:num(d.st.l)|0};save.lgS=LG_SEASON}
+  if(d.os&&typeof d.os==='object')save.oldSt={pt:num(d.os.pt),cg:num(d.os.cg),cl:num(d.os.cl),w:num(d.os.w)|0,l:num(d.os.l)|0};
+  save.cc=c;lgCoins=save.coins;store();{const pn=$('pname');if(pn)pn.value=save.name||''}LG.dirty=true;LG.writing=false;lgWrite();lgPres();return 1}
+function loadCode(code){try{if(loadTiny(code))return true;if(loadShort(code))return true;const m=String(code).trim().match(/^UF1-([A-Za-z0-9+/]+)-([a-z0-9]+)$/);if(!m)return false;
   let b=m[1];while(b.length%4)b+='=';const j=decodeURIComponent(escape(atob(b)));let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;if((h>>>0).toString(36)!==m[2])return false;
   const d=JSON.parse(j);if(typeof d.c!=='number'||!Array.isArray(d.o))return false;
   const owned=[...new Set(['wand','sword',...d.o.filter(id=>WEAPONS[id])])],lv={};for(const id of owned){const v=d.l&&d.l[id];if(Number.isInteger(v)&&v>0)lv[id]=Math.min(MAXLV,v)}
   save.coins=Math.max(0,Math.min(1e6,Math.floor(d.c)));if(FREE_COINS){save.realCoins=save.coins;save.coins=999999}save.owned=owned;save.lv=lv;save.load=(Array.isArray(d.d)?d.d:[]).filter(id=>owned.includes(id)).slice(0,2);if(save.load.length<2)save.load=['wand','sword'];
   save.skins=Array.isArray(d.s)?[...new Set(d.s.filter(k=>SKINS[k]))]:[];save.skin=save.skins.includes(d.k)?d.k:'';applySkin();
   store();return true}catch(e){return false}}
-$('getsave').onclick=()=>{const c=shortCode()||saveCode();$('savecode').value=c;$('savecode').select();
-  try{navigator.clipboard.writeText(c).then(()=>{$('savemsg').textContent='Copied! Paste it in your other browser.'},()=>{$('savemsg').textContent='Copy the code in the box above.'})}catch(e){$('savemsg').textContent='Copy the code in the box above.'}};
-$('loadsave').onclick=()=>{if(loadCode($('savecode').value)){$('savemsg').textContent='Loaded! You now have '+save.coins+' coins.';sfx('buy');renderMenu()}else $('savemsg').textContent="That code didn't work. Check you copied all of it."};
+$('getsave').onclick=async()=>{let c,note='';
+  if(LG.db&&LG.uid&&save.name&&!LG.noWrite){if(!save.cc){let k='';const r=crypto.getRandomValues(new Uint32Array(6));for(const x of r)k+=CC_AB[x%CC_AB.length];save.cc=k;store()}
+    for(let i=0;i<20&&LG.writing;i++)await new Promise(r=>setTimeout(r,150));LG.writing=false;await lgWrite();c=save.cc;note=' It also brings your name and league place.'}
+  else{c=tinyCode()||saveCode();note=save.name?'':' (Pick a name to get a 6-letter code that also keeps your name and league place.)'}
+  $('savecode').value=c;$('savecode').select();
+  try{navigator.clipboard.writeText(c).then(()=>{$('savemsg').textContent='Copied!'+note},()=>{$('savemsg').textContent='Copy the code in the box above.'+note})}catch(e){$('savemsg').textContent='Copy the code in the box above.'+note}};
+$('loadsave').onclick=()=>{const v=$('savecode').value,r=ccLoad(v);
+  if(r===1){$('savemsg').textContent='Welcome back, '+(save.name||'player')+'! You have '+save.coins+' coins.';sfx('buy');renderMenu();return}
+  if(r===-1){$('savemsg').textContent='6-letter codes need the league. Sign in, or use a long code.';return}
+  if(r===-2){$('savemsg').textContent='The league is still loading. Try again in a moment.';return}
+  if(r===-3){$('savemsg').textContent="That code didn't work. Check the letters.";return}
+  if(loadCode(v)){$('savemsg').textContent='Loaded! You now have '+save.coins+' coins.';sfx('buy');renderMenu()}else $('savemsg').textContent="That code didn't work. Check you copied all of it."};
 $('openchest').onclick=openChest;
 function treasureGo(){const t=$('treasure');t.className='';void t.offsetWidth;t.className='go';renderMenu();
   clearTimeout(treasureGo.t);treasureGo.t=setTimeout(()=>{$('chestscr').style.display='none';t.className='';renderMenu()},4000)}
@@ -5078,6 +5124,9 @@ async function joinRoom(code){
 // ----- quick match: meet anyone in a shared lobby, pair up, then move to a private room -----
 let lobby=null,qmT=null,qmRoomT=0;
 function qmStop(){if(qmT){clearInterval(qmT);qmT=null}if(lobby){lobby.leave().catch(()=>{});lobby=null}}
+// play time matching (Nate): people who have played a similar amount go together. A big gap only happens after a long wait
+function myPT(){return Math.round((save.st&&save.st.pt||0)+(save.oldSt&&save.oldSt.pt||0))}
+function ptClose(a,b){a=(+a||0)+600;b=(+b||0)+600;return Math.max(a,b)/Math.min(a,b)<=2.5}
 function qmHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 async function quickMatch(){
   practiceRun=false;
@@ -5088,7 +5137,7 @@ async function quickMatch(){
   if(!roomNS&&roomP){netMsg('Connecting...');await Promise.race([roomP,new Promise(res=>setTimeout(res,60000))])}
   if(!roomNS){signInMsg('no-room');return}
   try{lobby=await roomNS.join('uf-lobby')}catch(e){lobby=null;if(e&&/not_granted|not_permitted|revoked/.test(e.code||''))signInMsg(e.code);else netMsg('Could not reach the online lobby. Try again in a moment. (error: '+String(e&&e.code||e).replace(/[<>&"\']/g,'').slice(0,40)+')');return}
-  const t0=performance.now();lobby.presence({want:1}).catch(()=>{});
+  const t0=performance.now(),qmGap=10+Math.random()*8;lobby.presence({want:1,pt:myPT()}).catch(()=>{});
   $('mkroom').style.display='none';$('quick').style.display='none';$('qmode').parentElement.style.display='none';$('code').parentElement.style.display='none';$('leaveroom').style.display='';$('leaveroom').textContent='Cancel';
   qmT=setInterval(()=>{
     if(!lobby)return;
@@ -5097,7 +5146,9 @@ async function quickMatch(){
     const go=code=>{clearInterval(qmT);qmT=null;const lb=lobby;lobby=null;setTimeout(()=>lb.leave().catch(()=>{}),5000);qmRoomT=performance.now();$('leaveroom').textContent='Leave room';joinRoom(code)};
     const invite=all.find(p=>!p.sameTab&&p.presence&&p.presence.with===myId&&p.presence.code);
     if(invite){go(String(invite.presence.code));return}
-    const i=ps.findIndex(p=>p.sameTab),mate=i>=0?ps[i^1]:null;
+    const ptOf=p=>p.sameTab?myPT():(p.presence&&+p.presence.pt||0);ps.sort((a,b)=>ptOf(a)-ptOf(b)||(a.peer<b.peer?-1:1));
+    const i=ps.findIndex(p=>p.sameTab);let mate=i>=0?ps[i^1]:null;
+    if(mate&&!ptClose(ptOf(mate),myPT())){const near=ps.filter(p=>!p.sameTab&&ptClose(ptOf(p),myPT()));mate=near.length?null:(performance.now()-t0)/1000>qmGap?(ps[i+1]||ps[i-1]):null}
     if(mate&&!mate.sameTab){const code='q'+qmHash([myId,mate.peer].sort().join('|'));lobby.presence({want:0,with:mate.peer,code}).catch(()=>{});go(code);return}
     const left=Math.max(0,20-Math.floor((performance.now()-t0)/1000));
     netMsg(Math.min(2,Math.max(1,ps.length))+'/2 players  ·  '+left+'s');
@@ -5142,7 +5193,7 @@ async function mpQuick(mode){
   if(!roomNS&&roomP){netMsg('Connecting...');await Promise.race([roomP,new Promise(res=>setTimeout(res,60000))])}
   if(!roomNS){signInMsg('no-room');return}
   try{mpQ=await roomNS.join('uf-q-'+mode+(mode==='knockout'&&KN===2?'2':''))}catch(e){mpQ=null;if(e&&/not_granted|not_permitted|revoked/.test(e.code||''))signInMsg(e.code);else netMsg('Could not reach the online lobby. Try again in a moment.');return}
-  const t0=performance.now();let firstMate=0;mpQ.presence({want:1}).catch(()=>{});
+  const t0=performance.now(),qmGap=10+Math.random()*8;let firstMate=0;mpQ.presence({want:1,pt:myPT()}).catch(()=>{});
   $('mkroom').style.display='none';$('quick').style.display='none';$('qmode').parentElement.style.display='none';$('code').parentElement.style.display='none';$('leaveroom').style.display='';$('leaveroom').textContent='Cancel';
   mpQT=setInterval(()=>{
     if(!mpQ)return;
@@ -5150,7 +5201,9 @@ async function mpQuick(mode){
     const go=all.find(p=>!p.sameTab&&p.presence&&p.presence.go&&Array.isArray(p.presence.ls)&&p.presence.ls.includes(my));
     const join=code=>{clearInterval(mpQT);mpQT=null;const q=mpQ;mpQ=null;setTimeout(()=>q.leave().catch(()=>{}),5000);mpJoin(code,mode,true)};
     if(go){join(String(go.presence.go));return}
-    const ws=all.filter(p=>p.sameTab||(p.presence&&p.presence.want)).map(p=>p.peer).sort();
+    const wsP=all.filter(p=>p.sameTab||(p.presence&&p.presence.want)),ptOf=p=>p.sameTab?myPT():(p.presence&&+p.presence.pt||0);
+    const lead=wsP.map(p=>p.peer).sort()[0],lp=wsP.find(p=>p.peer===lead),late=(performance.now()-t0)/1000>qmGap;
+    const ws=lp?[lead,...wsP.filter(p=>p!==lp&&(late||ptClose(ptOf(p),ptOf(lp)))).sort((a,b)=>Math.abs(ptOf(a)-ptOf(lp))-Math.abs(ptOf(b)-ptOf(lp))).map(p=>p.peer)]:[];
     if(ws.length>1&&!firstMate)firstMate=performance.now();
     const left=Math.max(0,20-Math.floor((performance.now()-t0)/1000));
     if(ws[0]===my&&ws.length>1&&(ws.length>=MPN(mode)||performance.now()-firstMate>8000||left<=0)){
@@ -5311,7 +5364,7 @@ async function lgInit(){if(typeof claude==='undefined'||!claude.use)return;
   if(LG.db){try{LG.db.collection('league').onSnapshot(s=>{LG.loaded=true;LG.rows.clear();for(const d of s.docs){const v=d.data();if(v)LG.rows.set(d.id,v)}if(LG.open)lgRender()},()=>{LG.loaded=true;if(LG.open)lgRender()})}catch(e){}}
   lgWrite();lgLobby()}
 async function lgWrite(){if(!LG.db||!LG.uid||!save.name||LG.writing||LG.noWrite)return;LG.writing=true;LG.lastW=performance.now();LG.dirty=false;
-  const st=save.st;try{await LG.db.doc('league/'+LG.uid).set({nm:save.name,pt:Math.round(st.pt),cg:st.cg,cl:st.cl,w:st.w,l:st.l,s:LG_SEASON,wp:save.owned.filter(id=>WEAPONS[id]).slice(0,20),t:Date.now()})}catch(e){if(e&&e.code==='invalid_argument')LG.noWrite=true;else LG.dirty=true}
+  const st=save.st;try{await LG.db.doc('league/'+LG.uid).set({nm:save.name,pt:Math.round(st.pt),cg:st.cg,cl:st.cl,w:st.w,l:st.l,s:LG_SEASON,wp:save.owned.filter(id=>WEAPONS[id]).slice(0,20),t:Date.now(),...(save.cc?{h:ccHash('h'+save.cc),sv:ccPack()}:{})})}catch(e){if(e&&e.code==='invalid_argument')LG.noWrite=true;else LG.dirty=true}
   LG.writing=false}
 // a shared "who's online" room; challenges travel in presence
 async function lgLobby(){if(LG.lob||!LG.uid)return;if(!roomNS&&roomP)await roomP;if(!roomNS)return;
