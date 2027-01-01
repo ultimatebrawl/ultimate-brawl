@@ -5128,7 +5128,7 @@ let roomP=null;setTimeout(()=>{try{$('lgbtn').onclick=lgOpen;$('lgx').onclick=lg
 // Players are signed in anonymously in the background: no email, no password, no account to make.
 const FB_CFG={apiKey:"AIzaSyD8i-D3s0ouw5GG36F_uq8bk20AhJwQHQs",authDomain:"ultimate-brawl-83d68.firebaseapp.com",databaseURL:"https://ultimate-brawl-83d68-default-rtdb.europe-west1.firebasedatabase.app",projectId:"ultimate-brawl-83d68",storageBucket:"ultimate-brawl-83d68.firebasestorage.app",messagingSenderId:"783217286129",appId:"1:783217286129:web:853b8a06ccd015abb44250"};
 let fbP=null,fbErr='';
-function fbScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('could not load '+src.split('/').pop()));document.head.appendChild(e)})}
+function fbScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('could not load '+src.split('/').pop()));const h=document.head||document.body;if(!h||!h.appendChild)return no(new Error('no page'));h.appendChild(e)})}
 function fbInit(){if(fbP)return fbP;fbP=(async()=>{if(!FB_CFG.databaseURL||FB_CFG.databaseURL.startsWith('@@'))return null;const B='https://www.gstatic.com/firebasejs/10.12.2/';
   if(!window.firebase)await fbScript(B+'firebase-app-compat.js');await Promise.all([fbScript(B+'firebase-auth-compat.js'),fbScript(B+'firebase-database-compat.js')]);
   if(!firebase.apps.length)firebase.initializeApp(FB_CFG);const c=await firebase.auth().signInAnonymously();return {uid:c.user.uid,db:firebase.database()}})().catch(e=>{fbErr=String(e&&(e.code||e.message)||e).slice(0,80);try{console.warn('online setup failed',e)}catch(_){}return null});return fbP}
@@ -5184,12 +5184,12 @@ function qmStop(){if(qmT){clearInterval(qmT);qmT=null}if(lobby){lobby.leave().ca
 function myPT(){return Math.round((save.st&&save.st.pt||0)+(save.oldSt&&save.oldSt.pt||0))}
 function ptClose(a,b){a=(+a||0)+600;b=(+b||0)+600;return Math.max(a,b)/Math.min(a,b)<=2.5}
 function qmHash(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
-async function quickMatch(){
+async function quickMatch(mode){
   practiceRun=false;
-  const qm=$('qmode').value;
+  const qm=mode||'duel';/* the Fight buttons pick their own mode; Room mode is only for Make a room */
   if(qm==='royale'||qm==='knockout'||qm==='ko2'){mpQuick(qm);return}
   if(save.load.length<2){netMsg('Pick 2 weapons first.');return}
-  if(online||lobby)return;
+  if(online||lobby){netMsg('You are already looking for a match. Press Cancel first.');return}
   if(!roomNS&&roomP){netMsg('Connecting...');await Promise.race([roomP,new Promise(res=>setTimeout(res,60000))])}
   if(!roomNS){signInMsg('no-room');return}
   try{lobby=await roomNS.join('uf-lobby')}catch(e){lobby=null;if(e&&/not_granted|not_permitted|revoked/.test(e.code||''))signInMsg(e.code);else netMsg('Could not reach the online lobby. Try again in a moment. (error: '+String(e&&e.code||e).replace(/[<>&"\']/g,'').slice(0,40)+')');return}
@@ -5220,7 +5220,7 @@ function pickModeMsg(){
   m.append(row);
 }
 function resetOnlineUI(){$('quick').style.display='';$('qmode').parentElement.style.display='';$('mkroom').style.display='';$('code').parentElement.style.display='';$('leaveroom').style.display='none';$('leaveroom').textContent='Leave room'}
-$('quick').onclick=e=>{const b=e.target.closest('button[data-qm]');if(!b)return;$('qmode').value=b.dataset.qm;quickMatch()};
+$('quick').onclick=e=>{const b=e.target&&e.target.closest&&e.target.closest('button[data-qm]');if(!b)return;e.preventDefault();quickMatch(b.dataset.qm)};/* plays that mode; does not change Room mode */
 function leaveRoom(){
   qmStop();qmRoomT=0;if(MP.on||mpQ)mpLeave();
   if(net)net.leave().catch(()=>{});
