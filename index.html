@@ -5435,10 +5435,10 @@ function mpTick(now){
 const LG={db:null,user:null,uid:null,rows:new Map(),open:false,lob:null,lobT:null,dirty:true,writing:false,lastW:-1e9,noWrite:false,asked:{},chT:0,on:new Map(),loaded:false};
 if(!save.st||typeof save.st!=='object')save.st={pt:0,cg:0,cl:0,w:0,l:0};for(const k of ['pt','cg','cl','w','l'])save.st[k]=+save.st[k]||0;
 let lgCoins=save.coins;
-function lgTrack(dt){if(FREE_COINS){lgCoins=save.coins}/* infinite coins event: don't count coins in the League */const d=save.coins-lgCoins;if(d){if(d>0)save.st.cg+=d;else save.st.cl-=d;lgCoins=save.coins;LG.dirty=true}
+function lgTrack(dt){if(FREE_COINS){lgCoins=save.coins}/* infinite coins event: don't count coins in the League */const d=save.coins-lgCoins;if(d){if(d>0)save.st.cg+=d;else save.st.cl-=d;lgCoins=save.coins;LG.dirty=true;LG.ownSoon=true/* coins changed: update the League right away (N) */}
   if(state==='play'||state==='maze'){save.st.pt+=dt;LG.ptAcc=(LG.ptAcc||0)+dt;if(LG.ptAcc>30){LG.ptAcc=0;LG.dirty=true;store()}}
   const ow=save.owned.join(',');if(LG.ownK!==ow){if(LG.ownK!==undefined)LG.ownSoon=true;LG.ownK=ow}
-  if(LG.dirty&&performance.now()-LG.lastW>45000||LG.ownSoon&&performance.now()-LG.lastW>3000){LG.ownSoon=false;lgWrite()}}
+  if(!LG.writing&&(LG.dirty&&performance.now()-LG.lastW>45000||LG.ownSoon&&performance.now()-LG.lastW>1500)){LG.ownSoon=false;lgWrite()}}/* new weapon or coins: within about 2 seconds; wins and losses: at once */
 // League restart (N): season 2. Everyone starts from 0; old stats are kept in save.oldSt. Rows from before the restart are not shown
 const LG_SEASON=2;
 if(save.lgS!==LG_SEASON){save.oldSt=save.st;save.st={pt:0,cg:0,cl:0,w:0,l:0};save.lgS=LG_SEASON;try{store()}catch(e){}}
