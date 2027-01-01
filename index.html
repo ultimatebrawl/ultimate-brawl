@@ -61,6 +61,9 @@ body.touch #dash{right:122px;bottom:122px}
 #joy{left:28px;bottom:28px;width:130px;height:130px;border-radius:50%;background:#0006;border:3px solid #fff5;position:absolute}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fffc;box-shadow:0 2px 8px #0008}
 body.touch #hint{display:none}
+/* iPhone zooms in when you tap a button twice fast, or tap a small text box: stop both (N) */
+:where(body.touch, body.touch *){touch-action:manipulation}
+body.touch input,body.touch select,body.touch textarea{font-size:16px!important}
 /* bigger touch buttons (N): about 12% bigger than at first (between the original and the 25% try) */
 body.touch .slot{width:74px;height:74px;font-size:11px}body.touch .slot .ic{font-size:25px}
 body.touch #s0{right:316px;bottom:21px}body.touch #s1{right:231px;bottom:21px}
@@ -4120,7 +4123,7 @@ addEventListener('blur',joyReset);document.addEventListener('visibilitychange',(
 {const vm=document.querySelector?document.querySelector('meta[name=viewport]'):null,N0='width=device-width, initial-scale=1';let lt=0,lx=0,ly=0;
  const unzoom=()=>{if(!vm)return;vm.setAttribute('content',N0+', minimum-scale=1, maximum-scale=1, user-scalable=no');setTimeout(()=>vm.setAttribute('content',N0),350)};
  addEventListener('touchend',e=>{if(!isTouch||(state!=='play'&&state!=='maze'))return;const t=e.changedTouches&&e.changedTouches[0];if(!t||(e.touches&&e.touches.length))return;
-  const now=performance.now();if(now-lt<320&&Math.hypot(t.clientX-lx,t.clientY-ly)<60){lt=0;if((window.visualViewport?visualViewport.scale:1)>1.01)unzoom()}else{lt=now;lx=t.clientX;ly=t.clientY}},{passive:true})}
+  const now=performance.now();if(now-lt<320&&Math.hypot(t.clientX-lx,t.clientY-ly)<60){lt=0;if((window.visualViewport?visualViewport.scale:1)>1.01)unzoom()}else{lt=now;lx=t.clientX;ly=t.clientY}},{passive:true});let ps='';const wz=()=>{const inM=state==='play'||state==='maze';if(inM&&ps!=='m'&&window.visualViewport&&visualViewport.scale>1.01)unzoom();ps=inM?'m':'';requestAnimationFrame(wz)};if(isTouch)requestAnimationFrame(wz)/* also snaps back by itself when a match starts */}
 
 function tryLock(){if(isTouch)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;hintUpdate()});
