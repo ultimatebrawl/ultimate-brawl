@@ -5126,7 +5126,7 @@ const r2=v=>Math.round(v*100)/100;
 let roomP=null;setTimeout(()=>{try{$('lgbtn').onclick=lgOpen;$('lgx').onclick=lgClose;lgInit()}catch(e){}},0);try{roomP=(window.claude&&claude.use?claude.use('room'):fbInit().then(F=>F?fbRooms(F):null)).then(r=>{roomNS=r;return r}).catch(()=>null)}catch(e){}
 // ===== website online play (no sign-in): when the game is not inside Claude, rooms and the league run on Firebase =====
 // Players are signed in anonymously in the background: no email, no password, no account to make.
-const FB_CFG={apiKey:"AIzaSyD8i-D3s0ouw5GG36F_uq8bk20AhJwQHQs",authDomain:"ultimate-brawl-83d68.firebaseapp.com",databaseURL:"@@FBDB@@",projectId:"ultimate-brawl-83d68",storageBucket:"ultimate-brawl-83d68.firebasestorage.app",messagingSenderId:"783217286129",appId:"1:783217286129:web:853b8a06ccd015abb44250"};
+const FB_CFG={apiKey:"AIzaSyD8i-D3s0ouw5GG36F_uq8bk20AhJwQHQs",authDomain:"ultimate-brawl-83d68.firebaseapp.com",databaseURL:"https://ultimate-brawl-83d68-default-rtdb.europe-west1.firebasedatabase.app",projectId:"ultimate-brawl-83d68",storageBucket:"ultimate-brawl-83d68.firebasestorage.app",messagingSenderId:"783217286129",appId:"1:783217286129:web:853b8a06ccd015abb44250"};
 let fbP=null;
 function fbScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
 function fbInit(){if(fbP)return fbP;fbP=(async()=>{if(!FB_CFG.databaseURL||FB_CFG.databaseURL.startsWith('@@'))return null;const B='https://www.gstatic.com/firebasejs/10.12.2/';
