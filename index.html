@@ -3702,11 +3702,12 @@ function makeFighter(o){
 
 const DOME={cd:20,time:8,r:16},DASH={cd:2,time:0.28,speed:42};
 function newFighter(model){return {m:model,p:new THREE.Vector3(),vy:0,yaw:0,hp:100,load:['wand','sword'],slot:0,cd:{},cdD:0,domeT:0,dashT:0,dashCd:0,dashDir:new THREE.Vector3(),ground:true,swing:0,swingDur:0.3,flash:0,slowT:0,walk:0,kb:new THREE.Vector3(),bonus:0,domePos:new THREE.Vector3(),vel:new THREE.Vector3(),netP:new THREE.Vector3(),netYaw:0,netMv:0,remote:false}}
-const you=newFighter(makeFighter({style:'hero',skin:0xd9a27e,top:0x3a4a5c,vest:0x4b5a3a,pants:0x5b5446,glove:0x2a2622,boot:0x3b2a1e,hair:0x6a3a1e,scarf:0x2a9a8a,domeCol:0x8fd8ff}));
+const HERO_O={style:'hero',skin:0xd9a27e,top:0x3a4a5c,vest:0x4b5a3a,pants:0x5b5446,glove:0x2a2622,boot:0x3b2a1e,hair:0x6a3a1e,scarf:0x2a9a8a,domeCol:0x8fd8ff};
+const you=newFighter(makeFighter(HERO_O));
 const bot=newFighter(makeFighter({style:'bot',skin:0x8a6448,top:0x3a1512,vest:0x8e1d14,vestMetal:0.55,vestRough:0.35,pants:0x1e1e22,glove:0x1a1a1a,boot:0x1a1a1a,helmet:0x2a2a30,visor:0xff7a1a,domeCol:0xff8a5a}));
 you.p.set(0,0,-6);bot.p.set(0,0,6);bot.yaw=Math.PI;
-{// skins on your fighter's head
-  const h=you.m.head,steel=SM({color:0xc9d0da,metalness:0.85,roughness:0.28}),dk=new THREE.MeshBasicMaterial({color:0x050505}),red=SM({color:0xb01818,roughness:0.7});
+function addSkins(m){// skins (knight, angry) on a hero fighter's head: yours, and real players you fight (N)
+  const h=m.head,steel=SM({color:0xc9d0da,metalness:0.85,roughness:0.28}),dk=new THREE.MeshBasicMaterial({color:0x050505}),red=SM({color:0xb01818,roughness:0.7});
   const silver=SM({color:0xdfe3e8,metalness:1,roughness:0.3,normalMap:rockN,normalScale:new THREE.Vector2(0.25,0.25)}),gold=silver,mail=SM({color:0x6d7078,metalness:0.9,roughness:0.55,normalMap:fabricN,normalScale:new THREE.Vector2(1.2,1.2)}),strap=SM({color:0x2a1a12,roughness:0.7});
   const K=new THREE.Group();h.add(K);const KA=(geo,m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);o.castShadow=true;K.add(o);return o};
   // medieval great helm, smooth: one rounded lathe shape with eye slits and breathing holes
@@ -3725,7 +3726,7 @@ you.p.set(0,0,-6);bot.p.set(0,0,6);bot.yaw=Math.PI;
    KA(sg,new THREE.MeshBasicMaterial({color:0x050505,side:THREE.DoubleSide}),0,0.06,0.01,1,1,1.05)}
   KA(new THREE.TorusGeometry(0.24,0.022,10,48,Math.PI),silver,0,0.06,0.01,1,1.08,1.08).rotation.y=Math.PI/2;
   // full plate armour on the body (moves with the arms and legs)
-  const KB=new THREE.Group();you.m.rig.add(KB);const KL=[KB];
+  const KB=new THREE.Group();m.rig.add(KB);const KL=[KB];
   const P=(grp,geo,m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);if(sx)o.scale.set(sx,sy,sz);o.castShadow=true;grp.add(o);return o};
   const KBA=(...a)=>P(KB,...a);
   // breastplate with a centre ridge, and the collar
@@ -3736,7 +3737,7 @@ you.p.set(0,0,-6);bot.p.set(0,0,6);bot.yaw=Math.PI;
   // fauld: stacked bands around the waist, flaring out, with chainmail underneath
   for(let i=0;i<3;i++)KBA(new THREE.CylinderGeometry(0.36+i*0.025,0.38+i*0.025,0.1,48,1,true),silver,0,1.3-i*0.085,0,1,1,0.82).material=silver;
   KBA(new THREE.CylinderGeometry(0.33,0.36,0.32,40),mail,0,1.08,0,1,1,0.8);
-  const limbs=you.m;
+  const limbs=m;
   for(const [L,sx] of [[limbs.armL,-1],[limbs.armR,1]]){
     const up=new THREE.Group(),lo=new THREE.Group();L.j.add(up);L.k.add(lo);KL.push(up,lo);
     // pauldron: big dome plus layered plates going down the arm
@@ -3763,16 +3764,23 @@ you.p.set(0,0,-6);bot.p.set(0,0,6);bot.yaw=Math.PI;
     for(let i=0;i<3;i++)P(lo,new THREE.TorusGeometry(0.105,0.01,6,24,Math.PI),silver,0,-0.45,0.02+i*0.06,0.85,0.75,1).rotation.y=0;
   }
   // the normal outfit's pockets, buckle and back pack are boxes on the body: hide them under the armour so no edges poke out
-  const looseBits=you.m.rig.children.filter(o=>o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry');
+  const looseBits=m.rig.children.filter(o=>o.isMesh&&o.geometry&&o.geometry.type==='BoxGeometry');
   const knightVis=v=>{K.visible=v;for(const g of KL)g.visible=v;for(const o of looseBits)o.visible=!v};
   const A=new THREE.Group();h.add(A);const fl=[];
   // steam puffs that come out of the ears and move with you
   for(const sx of [-1,1])for(let i=0;i<7;i++){const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:blobTex,color:0xf2f4f6,transparent:true,depthWrite:false,opacity:0.6}));
     sp.userData={sx,ph:i/7+Math.random()*0.05,wob:Math.random()*6};A.add(sp);fl.push(sp)}
-  const stepSteam=tm=>{for(const sp of fl){const u=sp.userData,ph=(tm*0.9+u.ph)%1;sp.position.set(u.sx*(0.2+ph*0.28),0.02+ph*0.55+Math.sin(tm*3+u.wob)*0.02*ph,Math.sin(tm*2+u.wob)*0.05*ph);sp.scale.setScalar(0.07+ph*0.3);sp.material.opacity=0.75*(1-ph)*Math.min(1,ph*6)}};stepSteam(0.37);you.m.stepSteam=stepSteam;
+  const stepSteam=tm=>{for(const sp of fl){const u=sp.userData,ph=(tm*0.9+u.ph)%1;sp.position.set(u.sx*(0.2+ph*0.28),0.02+ph*0.55+Math.sin(tm*3+u.wob)*0.02*ph,Math.sin(tm*2+u.wob)*0.05*ph);sp.scale.setScalar(0.07+ph*0.3);sp.material.opacity=0.75*(1-ph)*Math.min(1,ph*6)}};stepSteam(0.37);m.stepSteam=stepSteam;
   for(const sx of [-1,1]){const br=new THREE.Mesh(new THREE.BoxGeometry(0.08,0.02,0.02),dk);br.position.set(sx*0.07,0.1,0.19);br.rotation.z=sx*0.45;A.add(br)}
-  A.visible=false;knightVis(false);you.m.skinK=K;you.m.knightVis=knightVis;you.m.skinA=A;you.m.flames=fl;
+  A.visible=false;knightVis(false);m.skinK=K;m.knightVis=knightVis;m.skinA=A;m.flames=fl;
 }
+addSkins(you.m);
+/* real players look like real players (N): the normal hero, or the Knight / Angry skin they wear. The red-helmet look is only for bots */
+function isHumanF(f){return f!==you&&((f===bot&&bot.remote&&online&&!MP.on)||(MP.on&&MP.started&&f.mpSlot!=null&&MP.human.has(f.mpSlot)))}
+function heroLook(f,on){if(on===!!f.heroOn)return;const old=f.m;
+  if(on){f.botM=f.botM||f.m;if(!f.heroM){f.heroM=makeFighter(HERO_O);addSkins(f.heroM);f.heroM.g.visible=false;f.heroM.shadow.visible=false}f.m=f.heroM}else f.m=f.botM;
+  f.heroOn=on;const nw=f.m;nw.g.visible=old.g.visible;nw.teamRing.visible=old.teamRing.visible;nw.teamRing.material.color.copy(old.teamRing.material.color);nw.curSk=null;
+  old.g.visible=false;old.shadow.visible=false;old.dome.visible=false;old.teamRing.visible=false}
 function applySkin(){you.skin=save.skin||'';you.m.knightVis(you.skin==='knight');you.m.skinA.visible=you.skin==='angry'}
 applySkin();
 // how thick each weapon's handle is where the hand holds it (for the closed hand), measured once from the model
@@ -4447,7 +4455,8 @@ function dash(f,dir){if(f.bubT>0)return;
 function jump(f){if(f.bubT>0)return;if(f.ground&&(f.hp>0||f.ghost)){if(f.mvp)f.mvp.m+=0.5;f.vy=15.5;f.ground=false;sfx('jump')}}
 
 // ---------- physics & animation ----------
-function step(f,move,dt){if(f.nb){f.hp=0;f.p.set(0,-200,0);const m=f.m;m.g.visible=false;if(m.shadow)m.shadow.visible=false;if(m.teamRing)m.teamRing.visible=false;if(m.dome)m.dome.visible=false;return}/* empty spot (no bots) */
+function step(f,move,dt){if(f!==you){const hu=isHumanF(f);if(hu!==!!f.heroOn)heroLook(f,hu);if(hu&&f.m.knightVis){const k=f.skin||'';if(f.m.curSk!==k){f.m.curSk=k;f.m.knightVis(k==='knight');f.m.skinA.visible=k==='angry'}if(k==='angry')f.m.stepSteam(performance.now()/1000)}}
+  if(f.nb){f.hp=0;f.p.set(0,-200,0);const m=f.m;m.g.visible=false;if(m.shadow)m.shadow.visible=false;if(m.teamRing)m.teamRing.visible=false;if(m.dome)m.dome.visible=false;return}/* empty spot (no bots) */
   if(f.noAtk>0)f.noAtk-=dt;
   if(f.wkb)wingSlamCheck(f,dt);/* was the flap knockback stopped by the edge or something solid since last frame? */
   if(f.nun)nunTick(f,dt);
