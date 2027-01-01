@@ -61,6 +61,18 @@ body.touch #dash{right:122px;bottom:122px}
 #joy{left:28px;bottom:28px;width:130px;height:130px;border-radius:50%;background:#0006;border:3px solid #fff5;position:absolute}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fffc;box-shadow:0 2px 8px #0008}
 body.touch #hint{display:none}
+/* bigger touch buttons (N): everything about 25% bigger */
+body.touch .slot{width:82px;height:82px;font-size:12px}body.touch .slot .ic{font-size:28px}
+body.touch #s0{right:352px;bottom:22px}body.touch #s1{right:258px;bottom:22px}
+body.touch #dome{right:24px;bottom:150px}body.touch #dash{right:150px;bottom:150px}
+body.touch .tbtn{font-size:13px}body.touch .tbtn .ic{font-size:30px}
+body.touch #tatk{right:14px;bottom:14px;width:120px;height:120px}body.touch #tatk .ic{font-size:42px}
+body.touch #tjump{right:150px;bottom:20px;width:90px;height:90px}
+body.touch #tcr{right:282px;bottom:120px;width:78px;height:78px}
+body.touch #tback{font-size:18px;padding:13px 20px}
+body.touch #joy{left:26px;bottom:26px;width:160px;height:160px}body.touch #knob{width:70px;height:70px;margin:-35px}
+body.touch #menu button{min-height:48px;font-size:15px;padding:12px 18px}
+body.touch #menu select{min-height:44px;font-size:15px}
 #rotate{display:none;position:absolute;inset:0;z-index:50;background:#0e1420f2;color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;font:22px Bungee,sans-serif;padding:20px}
 #rotate .big{font-size:64px;animation:turn 1.6s ease-in-out infinite}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
@@ -4090,7 +4102,7 @@ tap('s0',()=>{if(you.slot!==0)swap()},'press');tap('s1',()=>{if(you.slot!==1)swa
 tap('tcr',()=>{mCrouch=!mCrouch;$('tcr').classList.toggle('lock',mCrouch)});tap('dome',()=>useDome(you));tap('dash',()=>{wantDash=true});tap('tjump',()=>{wantJump=true});
 tap('tatk',()=>{atkHeld=true;clickQ=true});
 for(const ev of ['pointerup','pointercancel'])$('tatk').addEventListener(ev,()=>{atkHeld=false});
-function joyAt(e){const b=$('joy').getBoundingClientRect(),c=gp(b.left+b.width/2,b.top+b.height/2),q=gp(e.clientX,e.clientY);let dx=q.x-c.x,dy=q.y-c.y;const l=Math.hypot(dx,dy),R=50;if(l>R){dx*=R/l;dy*=R/l}
+function joyAt(e){const b=$('joy').getBoundingClientRect(),c=gp(b.left+b.width/2,b.top+b.height/2),q=gp(e.clientX,e.clientY);let dx=q.x-c.x,dy=q.y-c.y;const l=Math.hypot(dx,dy),R=($('joy').offsetWidth||130)*0.39;/* knob travel grows with the joystick */if(l>R){dx*=R/l;dy*=R/l}
   joy.x=dx/R;joy.y=dy/R;$('knob').style.transform=`translate(${dx}px,${dy}px)`}
 addEventListener('pointerdown',e=>{if(!isTouch||e.pointerType==='mouse'||(state!=='play'&&state!=='maze'))return;
   const q=gp(e.clientX,e.clientY);
