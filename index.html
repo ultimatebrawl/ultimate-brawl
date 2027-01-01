@@ -3166,7 +3166,7 @@ function enterBeach(){if(MZ.busy)return;MZ.busy=true;mzUI();
   save.coins=Math.max(0,save.coins-10);store();lgResult(false,1);
   state='mazein';sfx('swing');
   const kc=you.onKeep,i=pillars.indexOf(kc);if(i>=0)pillars.splice(i,1);you.onKeep=null;you.oFree=false;// you sink down into the castle
-  setTimeout(()=>{MZ.blk.innerHTML='';const t=document.createElement('div');t.textContent='You sank into the castle...';const s2=document.createElement('div');s2.textContent='-10 coins';s2.style.cssText='color:#ff5a5a;font-size:.6em;margin-top:10px';MZ.blk.append(t,s2);fade(1)},700);
+  setTimeout(()=>{MZ.blk.innerHTML='';fade(1)},700);/* just sink: a plain black screen, no words (N) */
   setTimeout(()=>{MZ.blk.innerHTML='';
     for(const f of [bot,...royBots]){f.m.g.visible=f.m.shadow.visible=false;f.m.dome.visible=false;f.m.teamRing.visible=false}
     for(const s of shots)scene.remove(s.mesh);shots.length=0;
@@ -4026,7 +4026,7 @@ function puff(pos,color,n,speed,size,life){
 let shake=0;
 function hurt(target,dmg,from,kb=9,slow=0,by=null,crit=false){
   if(by&&by!==target&&by.load&&by.load[by.slot]==='wings'&&!WG.crater&&kb>=20){target.wkb={by,t:1.2,want:null};target.noAtk=1.1}/* no message (N) *//* flap hit: watch for a slam */
-  if(crit&&by===you&&target!==you&&curMap==='ocean'&&state==='play'&&you.onKeep&&!MZ.busy&&Math.hypot(you.p.x,you.p.z)>arenaR+0.3)setTimeout(enterBeach,0);/* ocean secret */
+  if(crit&&by===you&&target!==you&&curMap==='ocean'&&state==='play'&&you.onKeep&&!MZ.busy&&Math.hypot(you.p.x,you.p.z)>arenaR+0.3&&!BCH.pend){BCH.pend=1;const rid=roundId;setTimeout(()=>{BCH.pend=0;if(rid===roundId&&state==='play'&&curMap==='ocean'&&you.hp>0&&!MZ.busy)enterBeach()},500+Math.random()*1500)}/* ocean secret: you sink 0.5-2 s after the headshot; if you die first, you just die (N) */
   if(target.hp<=0||target.ghost||(by&&by.ghost)||state!=='play')return;
   if(by&&!foes(by,target))return;
   if(crit&&by&&by!==target&&by.load&&by.load.includes('scythe')&&!by.remote)by.scyHS=Math.min(2,(by.scyHS||0)+1);
