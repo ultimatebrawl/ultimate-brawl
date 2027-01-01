@@ -3096,7 +3096,7 @@ function enterPyramid(){if(MZ.busy)return;MZ.busy=true;mzUI();const rid=++roundI
     Object.assign(you,{hp:100,vy:0,dashT:0,swing:0,slowT:0,dslowT:0,domeT:0});you.kb.set(0,0,0);you.vel.set(0,0,0);setGhost(you,false);you.m.g.visible=true;
     you.p.set(mcx(0),0,mcx(MN-1));you.yaw=camYaw=Math.PI*0.75;camPitch=0.3;camFollow.copy(you.p);
     mzGoal.position.set(0,0,0);MZ.state='maze';MZ.t=30;MZ.ui.style.display='block';MZ.give.style.display='';
-    state='maze';fade(0);showMsg('Find the centre!',2,true);tryLock()},2000)}
+    state='maze';fade(0);tryLock()/* no 'find the centre' hint (N) */},2000)}
 function mzTimeUp(){MZ.state='up';state='mazein';MZ.ui.style.display='none';MZ.give.style.display='none';
   if(document.exitPointerLock)document.exitPointerLock();
   // creepy voice
@@ -3197,7 +3197,7 @@ function desertTick(dt){
   if(state!=='maze')return;
   if(MZ.state==='beach'){beachTick(dt);return}
   if(mazeLight)mazeLight.position.set(you.p.x,you.p.y+3,you.p.z);
-  if(MZ.state==='maze'){MZ.t-=dt;MZ.ui.textContent='Find the centre: '+Math.max(0,Math.ceil(MZ.t))+'s';
+  if(MZ.state==='maze'){MZ.t-=dt;MZ.ui.textContent='⏱ '+Math.max(0,Math.ceil(MZ.t))+'s';
     if(MZ.t<=0){mzTimeUp();return}
     if(Math.hypot(you.p.x,you.p.z)<1.5){MZ.state='hallT';state='mazein';fade(1);MZ.ui.style.display='none';
       setTimeout(()=>{you.p.set(HX,0,-16);you.yaw=camYaw=0;camPitch=0.2;camFollow.copy(you.p);MZ.state='hall';state='maze';fade(0);showMsg('Walk to the end!',2,true);tryLock()},800)}}
