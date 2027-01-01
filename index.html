@@ -61,18 +61,18 @@ body.touch #dash{right:122px;bottom:122px}
 #joy{left:28px;bottom:28px;width:130px;height:130px;border-radius:50%;background:#0006;border:3px solid #fff5;position:absolute}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fffc;box-shadow:0 2px 8px #0008}
 body.touch #hint{display:none}
-/* bigger touch buttons (N): everything about 25% bigger */
-body.touch .slot{width:82px;height:82px;font-size:12px}body.touch .slot .ic{font-size:28px}
-body.touch #s0{right:352px;bottom:22px}body.touch #s1{right:258px;bottom:22px}
-body.touch #dome{right:24px;bottom:150px}body.touch #dash{right:150px;bottom:150px}
-body.touch .tbtn{font-size:13px}body.touch .tbtn .ic{font-size:30px}
-body.touch #tatk{right:14px;bottom:14px;width:120px;height:120px}body.touch #tatk .ic{font-size:42px}
-body.touch #tjump{right:150px;bottom:20px;width:90px;height:90px}
-body.touch #tcr{right:282px;bottom:120px;width:78px;height:78px}
-body.touch #tback{font-size:18px;padding:13px 20px}
-body.touch #joy{left:26px;bottom:26px;width:160px;height:160px}body.touch #knob{width:70px;height:70px;margin:-35px}
-body.touch #menu button{min-height:48px;font-size:15px;padding:12px 18px}
-body.touch #menu select{min-height:44px;font-size:15px}
+/* bigger touch buttons (N): about 12% bigger than at first (between the original and the 25% try) */
+body.touch .slot{width:74px;height:74px;font-size:11px}body.touch .slot .ic{font-size:25px}
+body.touch #s0{right:316px;bottom:21px}body.touch #s1{right:231px;bottom:21px}
+body.touch #dome{right:23px;bottom:136px}body.touch #dash{right:136px;bottom:136px}
+body.touch .tbtn{font-size:12px}body.touch .tbtn .ic{font-size:27px}
+body.touch #tatk{right:14px;bottom:14px;width:108px;height:108px}body.touch #tatk .ic{font-size:38px}
+body.touch #tjump{right:137px;bottom:19px;width:81px;height:81px}
+body.touch #tcr{right:255px;bottom:108px;width:70px;height:70px}
+body.touch #tback{font-size:16px;padding:11px 18px}
+body.touch #joy{left:27px;bottom:27px;width:146px;height:146px}body.touch #knob{width:65px;height:65px;margin:-32px}
+body.touch #menu button{min-height:44px;font-size:14px;padding:11px 16px}
+body.touch #menu select{min-height:40px;font-size:14px}
 #rotate{display:none;position:absolute;inset:0;z-index:50;background:#0e1420f2;color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;font:22px Bungee,sans-serif;padding:20px}
 #rotate .big{font-size:64px;animation:turn 1.6s ease-in-out infinite}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
@@ -4116,14 +4116,11 @@ function joyReset(){joy.id=null;joy.x=joy.y=0;look.id=null;const k=$('knob');if(
 /* phones sometimes lose the finger-up: reset when no finger is on the screen, or the game loses focus */
 addEventListener('touchend',e=>{if(!e.touches||e.touches.length===0)joyReset()});addEventListener('touchcancel',e=>{if(!e.touches||e.touches.length===0)joyReset()});
 addEventListener('blur',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyReset()});addEventListener('orientationchange',joyReset);
-/* no zooming on phones during a match (N): lock the page zoom while fighting, allow it again in the menu */
-{const vm=document.querySelector?document.querySelector('meta[name=viewport]'):null,inM=()=>state==='play'||state==='maze';let locked=null;
- const upd=()=>{const L=isTouch&&inM();if(L===locked||!vm)return;locked=L;vm.setAttribute('content',L?'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no':'width=device-width, initial-scale=1');document.documentElement.style.touchAction=L?'none':''};
- let zt=0;const zl=t=>{if(t-zt>400){zt=t;upd()}requestAnimationFrame(zl)};if(isTouch)requestAnimationFrame(zl);/* checks a few times a second */
- const stop=e=>{if(isTouch&&inM())e.preventDefault()};
- for(const ev of ['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,stop,{passive:false});/* iPhone pinch */
- document.addEventListener('touchmove',e=>{if(e.touches&&e.touches.length>1&&e.scale!==undefined&&e.scale!==1)stop(e)},{passive:false});
- document.addEventListener('dblclick',stop,{passive:false})}
+/* phones (N): if the screen gets zoomed in during a match, tap twice quickly to snap back to normal */
+{const vm=document.querySelector?document.querySelector('meta[name=viewport]'):null,N0='width=device-width, initial-scale=1';let lt=0,lx=0,ly=0;
+ const unzoom=()=>{if(!vm)return;vm.setAttribute('content',N0+', minimum-scale=1, maximum-scale=1, user-scalable=no');setTimeout(()=>vm.setAttribute('content',N0),350)};
+ addEventListener('touchend',e=>{if(!isTouch||(state!=='play'&&state!=='maze'))return;const t=e.changedTouches&&e.changedTouches[0];if(!t||(e.touches&&e.touches.length))return;
+  const now=performance.now();if(now-lt<320&&Math.hypot(t.clientX-lx,t.clientY-ly)<60){lt=0;if((window.visualViewport?visualViewport.scale:1)>1.01)unzoom()}else{lt=now;lx=t.clientX;ly=t.clientY}},{passive:true})}
 
 function tryLock(){if(isTouch)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;hintUpdate()});
