@@ -4447,7 +4447,7 @@ function dash(f,dir){if(f.bubT>0)return;
 function jump(f){if(f.bubT>0)return;if(f.ground&&(f.hp>0||f.ghost)){if(f.mvp)f.mvp.m+=0.5;f.vy=15.5;f.ground=false;sfx('jump')}}
 
 // ---------- physics & animation ----------
-function step(f,move,dt){
+function step(f,move,dt){if(f.nb){f.hp=0;f.p.set(0,-200,0);const m=f.m;m.g.visible=false;if(m.shadow)m.shadow.visible=false;if(m.teamRing)m.teamRing.visible=false;if(m.dome)m.dome.visible=false;return}/* empty spot (no bots) */
   if(f.noAtk>0)f.noAtk-=dt;
   if(f.wkb)wingSlamCheck(f,dt);/* was the flap knockback stopped by the edge or something solid since last frame? */
   if(f.nun)nunTick(f,dt);
@@ -5175,6 +5175,12 @@ function fbRooms(F){const tab=Math.random().toString(36).slice(2,8);const myKey=
 function fbLeague(F){return {collection:c=>({onSnapshot(ok,bad){F.db.ref(c).on('value',sn=>{const docs=[];sn.forEach(ch=>{const v=ch.val();docs.push({id:ch.key,data:()=>v})});ok({docs})},bad||(()=>{}))}}),
   doc:path=>({set:o=>F.db.ref(path).set(JSON.parse(JSON.stringify(o)))})}}
 function netMsg(html){$('netmsg').innerHTML=html}
+/* room lobby (N): everyone in the room, with a small picture of the skin they use */
+function lobbyList(list){const w=document.createElement('div');w.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin:8px 0';
+  for(const p of list){const c=document.createElement('div');c.style.cssText='display:flex;align-items:center;gap:6px;background:#0006;border-radius:10px;padding:4px 10px 4px 4px;font-size:13px';
+    const src=(p.sk&&ICON['skin_'+p.sk])||ICON.skin_default;if(src){const i=document.createElement('img');i.src=src;i.alt='';i.style.cssText='width:34px;height:34px;border-radius:8px;background:radial-gradient(#3a4a66,#1b2436 70%)';c.append(i)}
+    const n=document.createElement('span');n.textContent=cleanName(p.nm||'Player')+(p.me?' (you)':'')+(p.host?' ⭐':'');c.append(n);w.append(c)}
+  return w}
 function signInMsg(why){
   const m=$('netmsg');m.textContent='';
   if(typeof claude==='undefined'){const t=document.createElement('div');t.textContent='Could not connect to online play. Check your internet, reload the page and try again. You can still play against bots!';m.append(t);const w2=document.createElement('div');w2.style.cssText='opacity:.7;font-size:12px;margin-top:4px';w2.textContent='(reason: '+(fbErr||why||'unknown')+')';m.append(w2);return}
@@ -5192,9 +5198,17 @@ function netEv(e){e.n=++evSeq;e.rd=playedRd;myEv.push(e);if(myEv.length>12)myEv.
 function sendNet(){
   if(!net)return;
   const g=(state==='play'||state==='over')&&bot.remote?{rd:playedRd,nm:save.name,p:[you.p.x,you.p.y,you.p.z].map(r2),y:r2(you.yaw),hp:you.hp,sl:you.slot,ld:you.load,sk:you.skin,mv:you.netMvOut?1:0,da:you.dashT>0?1:0,sw:r2(you.swing),sd:you.swingDur,sc:you.scoped?1:0,dm:r2(you.domeT),dp:[r2(you.domePos.x),r2(you.domePos.z)],sw2:you.slowT>0?1:0,cr:you.crouch?1:0}:{rd:myRd,ld:save.load,nm:save.name};
-  net.presence({rd:myRd,ready:netReady?1:0,g,ev:myEv}).catch(()=>{});
+  net.presence({rd:myRd,ready:netReady?1:0,g,ev:myEv,nm:save.name||'',sk:save.skin||''}).catch(()=>{});
 }
-async function joinRoom(code){
+let rLobKey='',rCode='';
+function rLobRender(o){const me=net.peers().find(p=>p.sameTab),host=!o||(me&&me.peer<o.peer);
+  const list=[{nm:save.name,sk:save.skin,me:1,host}];if(o)list.push({nm:(o.presence||{}).nm,sk:(o.presence||{}).sk,host:!host});
+  const key=JSON.stringify(list)+netReady;if(key===rLobKey)return;rLobKey=key;
+  const m=$('netmsg');m.textContent='';const t=document.createElement('div'),b=document.createElement('b');b.textContent=rCode;t.append('Room ',b,'  ·  1v1  ·  '+list.length+'/2 players');m.append(t,lobbyList(list));
+  if(host){const s=document.createElement('button');s.className='roy';s.textContent=o?'Play':'Play (need 2 players)';s.disabled=!o||netReady;s.onclick=()=>{if(friend()){netReady=true;sendNet()}};m.append(s)}
+  else{const w=document.createElement('div');w.textContent='Waiting for the host (⭐) to press Play...';m.append(w)}}
+let rLob=false;/* true in a 1v1 room made with Make a room / Join: the host presses Play */
+async function joinRoom(code,lob){
   code=String(code||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,12);
   if(!code){netMsg('Type the room code your friend gave you.');return}
   if(save.load.length<2){netMsg('Pick 2 weapons first.');return}
@@ -5202,9 +5216,9 @@ async function joinRoom(code){
   if(!roomNS){signInMsg('no-room');return}
   netMsg('Joining...');
   try{net=await roomNS.join('uf-'+code)}catch(e){net=null;if(e&&/not_granted|not_permitted|revoked/.test(e.code||''))signInMsg(e.code);else netMsg('Could not join that room. Try again in a moment. (error: '+String(e&&e.code||e).replace(/[<>&"\']/g,'').slice(0,40)+')');return}
-  online=true;myRd=1;netReady=true;evSeq=0;myEv=[];seen={};sendNet();
+  rLob=!!lob;rLobKey='';online=true;myRd=1;netReady=!rLob;evSeq=0;myEv=[];seen={};sendNet();
   const t=document.createElement('b');t.textContent=code;
-  netMsg('');$('netmsg').append('Room ',t,'. Waiting for your friend to join with this code...');
+  netMsg('');$('netmsg').append('Room ',t,'. Waiting for your friend to join with this code...');rCode=code;
   $('mkroom').style.display='none';$('quick').style.display='none';$('qmode').parentElement.style.display='none';$('code').parentElement.style.display='none';$('leaveroom').style.display='';
 }
 // ----- quick match: meet anyone in a shared lobby, pair up, then move to a private room -----
@@ -5254,11 +5268,11 @@ $('quick').onclick=e=>{const b=e.target&&e.target.closest&&e.target.closest('but
 function leaveRoom(){
   qmStop();qmRoomT=0;if(MP.on||mpQ)mpLeave();
   if(net)net.leave().catch(()=>{});
-  net=null;online=false;netReady=false;bot.remote=false;netMsg('');
+  net=null;online=false;netReady=false;rLob=false;bot.remote=false;netMsg('');
   resetOnlineUI();
 }
-$('mkroom').onclick=()=>{const w=['fox','wolf','bear','hawk','lion','shark','tiger','eagle','cobra','rhino'],c=w[Math.random()*w.length|0]+(10+Math.random()*90|0),qm=$('qmode').value;if(qm==='royale'||qm==='knockout'||qm==='ko2'){if(qm!=='royale')KN=qm==='ko2'?2:3;mpJoin((qm==='ko2'?'j':qm[0])+'-'+c,qm==='royale'?'royale':'knockout',false)}else joinRoom(c)};
-function joinAny(v){const c=String(v||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,14);if(/^[rkj]-/.test(c)){if(c[0]!=='r')KN=c[0]==='j'?2:3;mpJoin(c,c[0]==='r'?'royale':'knockout',false)}else joinRoom(c)}
+$('mkroom').onclick=()=>{const w=['fox','wolf','bear','hawk','lion','shark','tiger','eagle','cobra','rhino'],c=w[Math.random()*w.length|0]+(10+Math.random()*90|0),qm=$('qmode').value;if(qm==='royale'||qm==='knockout'||qm==='ko2'){if(qm!=='royale')KN=qm==='ko2'?2:3;mpJoin((qm==='ko2'?'j':qm[0])+'-'+c,qm==='royale'?'royale':'knockout',false)}else joinRoom(c,true)};
+function joinAny(v){const c=String(v||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,14);if(/^[rkj]-/.test(c)){if(c[0]!=='r')KN=c[0]==='j'?2:3;mpJoin(c,c[0]==='r'?'royale':'knockout',false)}else joinRoom(c,true)}
 $('joinroom').onclick=()=>joinAny($('code').value);
 $('code').addEventListener('keydown',e=>{if(e.key==='Enter')joinAny($('code').value)});
 $('leaveroom').onclick=leaveRoom;
@@ -5305,27 +5319,34 @@ async function mpJoin(code,mode,auto){
   netMsg('Joining...');
   let r;try{r=await roomNS.join('uf-'+code)}catch(e){if(e&&/not_granted|not_permitted|revoked/.test(e.code||''))signInMsg(e.code);else netMsg('Could not join that room. Try again in a moment.');return}
   Object.assign(MP,{msgKey:'',on:true,mode,room:r,code,auto,host:false,started:false,lastSeq:0,ev:[],evn:0,seen:{},gone:{},joinT:performance.now(),place:0});
-  r.presence({m:mode,w:1,g:null}).catch(()=>{});
+  MP.bots=true;r.presence({m:mode,w:1,g:null,nm:save.name||'',sk:save.skin||''}).catch(()=>{});
   $('mkroom').style.display='none';$('quick').style.display='none';$('qmode').parentElement.style.display='none';$('code').parentElement.style.display='none';$('leaveroom').style.display='';$('leaveroom').textContent='Leave room';
   mpLobbyMsg();
 }
 function mpLobbyMsg(){
   if(!MP.on||MP.started)return;
-  const n=Math.min(MPN(MP.mode),mpPeers().filter(p=>p.sameTab||(p.presence&&p.presence.m===MP.mode&&p.presence.w)).length||1);
-  const isHost=mpHostPeer()===mpMe(),key=n+'|'+isHost+'|'+MP.auto+'|'+MP.code;if(key===MP.msgKey)return;MP.msgKey=key;
+  const inR=mpPeers().filter(p=>p.sameTab||(p.presence&&p.presence.m===MP.mode&&p.presence.w)).sort((a,b)=>a.peer<b.peer?-1:1).slice(0,MPN(MP.mode));
+  const n=Math.max(1,inR.length),hp=mpHostPeer();
+  const list=inR.map(p=>p.sameTab?{nm:save.name,sk:save.skin,me:1,host:p.peer===hp}:{nm:(p.presence||{}).nm,sk:(p.presence||{}).sk,host:p.peer===hp});
+  const isHost=hp===mpMe(),key=n+'|'+isHost+'|'+MP.auto+'|'+MP.code+'|'+MP.bots+'|'+JSON.stringify(list);if(key===MP.msgKey)return;MP.msgKey=key;
   const m=$('netmsg');m.textContent='';
   const t=document.createElement('div');const b=document.createElement('b');b.textContent=MP.code;
   if(MP.auto){t.append(n+'/'+MPN(MP.mode)+' players  ·  starting...');m.append(t);return}/* quick match: just the players, no mode */
-  t.append('Room ',b,'. Players: '+n+'/'+MPN(MP.mode)+' joined (bots fill the rest). ');m.append(t);
-  if(isHost){const s=document.createElement('button');s.textContent='Start the match';s.className='roy';s.onclick=()=>mpStart();m.append(s)}
-  else t.append('Waiting for the first player in the room to press Start...');
+  const need=mpNeed(),full=n>=MPN(MP.mode),nmM=MP.mode==='royale'?'Royale':KN===2?'2v2':'Knockout 3v3';
+  t.append('Room ',b,'  ·  '+nmM+'  ·  '+n+'/'+MPN(MP.mode)+' players');m.append(t,lobbyList(list));
+  if(isHost){
+    if(!full){const l=document.createElement('label');l.style.cssText='display:flex;align-items:center;gap:6px;margin:4px 0';const c=document.createElement('input');c.type='checkbox';c.checked=MP.bots;c.onchange=()=>{MP.bots=c.checked;MP.msgKey='';mpLobbyMsg()};const lt=document.createElement('span');lt.textContent='Fill empty spots with bots';l.append(c,lt);m.append(l)}
+    const s=document.createElement('button');s.className='roy';s.textContent=n<need?'Play (need '+need+' players)':'Play';s.disabled=n<need;s.onclick=()=>mpStart();m.append(s)}
+  else{const w=document.createElement('div');w.textContent='Waiting for the host (⭐) to press Play...';m.append(w)}
 }
+function mpNeed(){return MP.mode==='royale'?3:KN===2?3:4}/* fewest players for a room match (N): 1v1 2, 2v2 3, Royale 3, Knockout 4 */
 function mpStart(){
   if(!MP.on||MP.started)return;
   const ro=mpPeers().filter(p=>p.sameTab||(p.presence&&p.presence.m===MP.mode&&p.presence.w)).map(p=>p.peer).sort().slice(0,MPN(MP.mode));
-  const seq=Date.now();MP.room.presence({start:seq,ro,w:0}).catch(()=>{});mpBegin(seq,ro);
+  if(!MP.auto&&ro.length<mpNeed())return;const nb=!MP.auto&&!MP.bots&&ro.length<MPN(MP.mode)?1:0;
+  const seq=Date.now();MP.room.presence({start:seq,ro,w:0,nb}).catch(()=>{});mpBegin(seq,ro,nb);
 }
-function mpBegin(seq,ro){
+function mpBegin(seq,ro,nb){
   const my=mpMe(),k=ro.indexOf(my);if(k<0){netMsg('That match is full. Wait for the next one.');return}
   MP.msgKey='';Object.assign(MP,{started:true,seq,lastSeq:seq,ro,host:ro[0]===my,ev:[],seen:{},gone:{},place:0});
   const order=MP.mode==='knockout'?(KN===2?[0,2,1,3]:KSLOTS):[...Array(10).keys()];
@@ -5335,7 +5356,8 @@ function mpBegin(seq,ro){
   const others=F.filter(f=>f!==you);MP.slots=[];let j=0;
   for(let s=0;s<MPN(MP.mode);s++){const f=s===MP.slot?you:others[j++];MP.slots[s]=f;f.mpSlot=s;f.mpGone=false;f.hp=100;f.lastBy=null;if(f!==you)setGhost(f,false);
     if(f===you)continue;
-    if(MP.human.has(s)){f.remote=true;f.brain=null;f.name='Player '+(ro.indexOf(MP.peerOf[s])+1);f.load=['wand','sword']}
+    if(MP.human.has(s)){f.remote=true;f.brain=null;const pp=mpPeers().find(p=>p.peer===MP.peerOf[s]);f.name=pp&&pp.presence&&pp.presence.nm?cleanName(pp.presence.nm):'Player '+(ro.indexOf(MP.peerOf[s])+1);f.load=['wand','sword']}
+    else if(nb){f.nb=true;f.mpGone=true;f.hp=0;f.brain=null;f.remote=false;f.name='';f.p.set(0,-200,0)}/* no bots: this spot stays empty */
     else{f.name=NAMES[s%NAMES.length];f.remote=!MP.host;if(!MP.host){f.brain=null}}
     f.netP.copy(f.p);f.netYaw=f.yaw;f.netMv=0}
   if(MP.mode==='knockout'&&MP.host&&MP.human.size===3&&KN===3){/* 3 real players (N): 2 together get an easy bot; the one alone gets a hard bot and a mixed (easy+hard) bot */
@@ -5352,14 +5374,14 @@ function mpBegin(seq,ro){
 }
 function mpToLobby(){
   if(!MP.on)return;MP.started=false;
-  for(const f of MP.slots)if(f&&f!==you){f.remote=false;setGhost(f,false)}
+  for(const f of MP.slots)if(f&&f!==you){f.remote=false;f.nb=false;f.mpGone=false;setGhost(f,false)}
   $('end').style.display='none';$('menu').style.display='block';state='menu';setMode('duel');renderMenu();hintUpdate();
   MP.auto=false;MP.msgKey='';MP.joinT=performance.now();MP.room.presence({m:MP.mode,w:1,g:null,start:null,ro:null}).catch(()=>{});mpLobbyMsg();
 }
 function mpLeave(){
   if(mpQT){clearInterval(mpQT);mpQT=null}if(mpQ){mpQ.leave().catch(()=>{});mpQ=null}
   if(MP.room)MP.room.leave().catch(()=>{});
-  for(const f of MP.slots)if(f){f.remote=false;f.mpSlot=null;f.mpGone=false;if(f!==you)setGhost(f,false)}
+  for(const f of MP.slots)if(f){f.remote=false;f.mpSlot=null;f.mpGone=false;f.nb=false;if(f!==you)setGhost(f,false)}
   Object.assign(MP,{on:false,room:null,started:false,host:false,slots:[]});
   resetOnlineUI();
 }
@@ -5406,7 +5428,7 @@ function mpTick(now){
   if(!MP.started){
     if(now-MP.sendT>500){MP.sendT=now;mpLobbyMsg()}
     const hp=mpHostPeer(),h=ps.find(p=>p.peer===hp);
-    if(h&&!h.sameTab&&h.presence&&h.presence.start&&h.presence.start>MP.lastSeq&&Array.isArray(h.presence.ro)&&h.presence.ro.includes(mpMe())){mpBegin(+h.presence.start,h.presence.ro.map(String));return}
+    if(h&&!h.sameTab&&h.presence&&h.presence.start&&h.presence.start>MP.lastSeq&&Array.isArray(h.presence.ro)&&h.presence.ro.includes(mpMe())){mpBegin(+h.presence.start,h.presence.ro.map(String),h.presence.nb?1:0);return}
     if(MP.auto&&hp===mpMe()&&now-MP.joinT>6000)mpStart();
     return}
   if(now-MP.sendT>50){MP.sendT=now;mpSend()}
@@ -5507,10 +5529,12 @@ function netTick(now){
   const o=friend();
   if(o)qmRoomT=0;
   if(!o&&qmRoomT&&state==='menu'&&now-qmRoomT>15000){leaveRoom();netMsg('Your match did not show up, so here is a bot!');setTimeout(()=>{if(state==='menu'){netMsg('');start('easy')}},1200);return}
-  if(!o){if(state==='play')finish(false,true);return}
+  if(!o){if(state==='play')finish(false,true);if(rLob&&state==='menu'){netReady=false;rLobRender(null)}return}
   const pr=o.presence||{},g=pr.g;
   if(state!=='play'){
-    if(netReady&&pr.ready&&pr.rd===myRd){netMsg('');start(null,o);return}
+    if(rLob&&state==='menu'&&!netReady&&pr.ready&&pr.rd===myRd){netReady=true;sendNet()}/* the host pressed Play */
+    if(netReady&&pr.ready&&pr.rd===myRd){netMsg('');rLobKey='';start(null,o);return}
+    if(rLob&&state==='menu'){rLobRender(o);return}
     if(state==='over'&&!netReady&&pr.ready&&pr.rd>myRd)$('ends').textContent='Your friend wants a rematch! Press Fight again.';
     if(state==='menu'&&netReady)$('netmsg').lastChild&&($('netmsg').lastChild.textContent=pr.rd===myRd?'. Your friend is here, starting...':'. Waiting for your friend to join with this code...');
     return;
