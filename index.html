@@ -5123,7 +5123,7 @@ function hud(){
 // ---------- online play (room capability) ----------
 let roomNS=null,net=null,online=false,myRd=0,playedRd=0,netReady=false,evSeq=0,myEv=[],seen={},lastSend=0;
 const r2=v=>Math.round(v*100)/100;
-let roomP=null;setTimeout(()=>{try{$('lgbtn').onclick=lgOpen;$('lgx').onclick=lgClose;lgInit()}catch(e){}},0);try{roomP=(window.claude&&claude.use?claude.use('room'):fbInit().then(F=>F?fbRooms(F):null)).then(r=>{roomNS=r;return r}).catch(()=>null)}catch(e){}
+let roomP=null;setTimeout(()=>{try{$('lgbtn').onclick=lgOpen;$('lgx').onclick=lgClose;lgInit()}catch(e){}},0);try{roomP=Promise.resolve().then(()=>window.claude&&claude.use?claude.use('room'):fbInit().then(F=>F?fbRooms(F):null)).then(r=>{roomNS=r;return r}).catch(()=>null)/* waits a moment so the Firebase code below is ready */}catch(e){}
 // ===== website online play (no sign-in): when the game is not inside Claude, rooms and the league run on Firebase =====
 // Players are signed in anonymously in the background: no email, no password, no account to make.
 const FB_CFG={apiKey:"AIzaSyD8i-D3s0ouw5GG36F_uq8bk20AhJwQHQs",authDomain:"ultimate-brawl-83d68.firebaseapp.com",databaseURL:"https://ultimate-brawl-83d68-default-rtdb.europe-west1.firebasedatabase.app",projectId:"ultimate-brawl-83d68",storageBucket:"ultimate-brawl-83d68.firebasestorage.app",messagingSenderId:"783217286129",appId:"1:783217286129:web:853b8a06ccd015abb44250"};
@@ -5138,7 +5138,7 @@ function fbRooms(F){const tab=Math.random().toString(36).slice(2,8);const myKey=
     const cb=ref.on('value',sn=>{const m=new Map();sn.forEach(c=>{const v=c.val();if(v&&typeof v.p==='string')m.set(c.key,v.p)});peers=m},()=>{});
     await me.onDisconnect().remove();
     const write=()=>{timer=null;if(gone)return;lastW=Date.now();let j='{}';try{j=JSON.stringify(myP)}catch(e){}if(j.length>5900)return;me.set({p:j,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})};
-    return {presence(p){myP=p||{};if(!timer)timer=setTimeout(write,Math.max(0,100-(Date.now()-lastW)));/* at most 10 updates a second, to stay inside the free plan */return Promise.resolve()},
+    return {presence(p){myP={...myP,...(p||{})};/* merges like Claude rooms */if(!timer)timer=setTimeout(write,Math.max(0,100-(Date.now()-lastW)));/* at most 10 updates a second, to stay inside the free plan */return Promise.resolve()},
       peers(){const out=[];for(const [k,j] of peers){if(k===myKey)continue;let pr=null;try{pr=JSON.parse(j)}catch(e){}out.push({peer:k,sameTab:false,kind:'user',presence:pr})}out.push({peer:myKey,sameTab:true,kind:'user',presence:myP});return out},
       async leave(){gone=true;if(timer)clearTimeout(timer);ref.off('value',cb);try{await me.onDisconnect().cancel();await me.remove()}catch(e){}}}}}}
 // the league works like Claude's database: one row per player, everyone can read, you can only write your own
@@ -5431,16 +5431,18 @@ async function lgWrite(){if(!LG.db||!LG.uid||!save.name||LG.writing||LG.noWrite)
 async function lgLobby(){if(LG.lob||!LG.uid)return;if(!roomNS&&roomP)await roomP;if(!roomNS)return;
   try{LG.lob=await roomNS.join('uf-league')}catch(e){LG.lob=null;return}
   lgPres();LG.lobT=setInterval(lgPoll,2000)}
-function lgPres(){if(!LG.lob)return;const p={u:LG.uid,nm:save.name||'',free:state==='menu'?1:0};if(LG.ch&&performance.now()-LG.ch.t<30000){p.ch=LG.ch.to;p.code=LG.ch.code}LG.lob.presence(p).catch(()=>{})}
-function lgPoll(){if(!LG.lob)return;LG.on.clear();
+function lgPres(){if(!LG.lob)return;const p={u:LG.uid,nm:save.name||'',free:state==='menu'?1:0};if(LG.ch&&performance.now()-LG.ch.t<180000){p.ch=LG.ch.to;p.code=LG.ch.code}/* a challenge waits up to 3 minutes for them to be in the menu */if(LG.no&&performance.now()-LG.no.t<15000)p.no=LG.no.code;LG.lob.presence(p).catch(()=>{})}
+function lgPoll(){if(!LG.lob)return;LG.on.clear();if(LG.ch&&online&&friend())LG.ch=null;/* they accepted */
   for(const p of LG.lob.peers()){if(p.sameTab||p.kind==='agent'||!p.presence)continue;const v=p.presence;if(typeof v.u!=='string')continue;LG.on.set(v.u,{free:!!v.free,nm:cleanName(v.nm)});
+    if(LG.ch&&v.u===LG.ch.to&&v.no===LG.ch.code){LG.ch=null;lgPres();if(online&&!friend()){leaveRoom();netMsg(cleanName(v.nm)+' said no thanks.')}}
     if(v.ch===LG.uid&&typeof v.code==='string'&&/^ch[0-9]{4,8}$/.test(v.code)&&!LG.asked[v.code]&&state==='menu'&&!online&&!MP.on){LG.asked[v.code]=1;lgAsk(cleanName(v.nm)||'A player',v.code)}}
   lgPres();if(LG.open)lgRender()}
 function lgChallenge(uid){if(state!=='menu'||online||MP.on)return;if(save.load.length<2){netMsg('Pick 2 weapons first.');lgClose();return}
-  const code='ch'+(100000+Math.random()*899999|0);LG.ch={to:uid,code,t:performance.now()};lgPres();lgClose();joinRoom(code).then(()=>{netMsg('');$('netmsg').append('Challenge sent! Waiting for them to say yes...')})}
+  const code='ch'+(100000+Math.random()*899999|0),tgt=LG.on.get(uid);LG.ch={to:uid,code,t:performance.now()};lgPres();lgClose();
+  joinRoom(code).then(()=>{netMsg('');$('netmsg').append(tgt&&!tgt.free?'Challenge sent! They are in a game, so they will get it when they are back in the menu...':'Challenge sent! Waiting for them to say yes...')})}
 function lgAsk(nm,code){const d=document.createElement('div');d.className='lgask';const t=document.createElement('div');t.textContent=nm+' challenges you to a duel!';
   const y=document.createElement('button');y.className='roy';y.textContent='Accept';const n=document.createElement('button');n.className='up';n.textContent='No thanks';
-  y.onclick=()=>{d.remove();lgClose();if(state==='menu'&&!online&&!MP.on)joinRoom(code)};n.onclick=()=>d.remove();setTimeout(()=>d.remove(),25000);
+  y.onclick=()=>{d.remove();lgClose();if(state==='menu'&&!online&&!MP.on)joinRoom(code)};n.onclick=()=>{d.remove();LG.no={code,t:performance.now()};lgPres()};setTimeout(()=>d.remove(),25000);
   const r=document.createElement('div');r.style.cssText='display:flex;gap:10px;justify-content:center;margin-top:10px';r.append(y,n);d.append(t,r);document.body.append(d)}
 function lgTime(s){s=Math.round(s);const h=s/3600|0,m=(s%3600)/60|0;return h?h+'h '+m+'m':m+'m '+(s%60)+'s'}
 function lgDetail(r,rank){const det=$('lgdet'),me=r.id===LG.uid,on=LG.on.get(r.id);
