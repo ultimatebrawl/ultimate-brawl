@@ -5127,11 +5127,11 @@ let roomP=null;setTimeout(()=>{try{$('lgbtn').onclick=lgOpen;$('lgx').onclick=lg
 // ===== website online play (no sign-in): when the game is not inside Claude, rooms and the league run on Firebase =====
 // Players are signed in anonymously in the background: no email, no password, no account to make.
 const FB_CFG={apiKey:"AIzaSyD8i-D3s0ouw5GG36F_uq8bk20AhJwQHQs",authDomain:"ultimate-brawl-83d68.firebaseapp.com",databaseURL:"https://ultimate-brawl-83d68-default-rtdb.europe-west1.firebasedatabase.app",projectId:"ultimate-brawl-83d68",storageBucket:"ultimate-brawl-83d68.firebasestorage.app",messagingSenderId:"783217286129",appId:"1:783217286129:web:853b8a06ccd015abb44250"};
-let fbP=null;
-function fbScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+let fbP=null,fbErr='';
+function fbScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('could not load '+src.split('/').pop()));document.head.appendChild(e)})}
 function fbInit(){if(fbP)return fbP;fbP=(async()=>{if(!FB_CFG.databaseURL||FB_CFG.databaseURL.startsWith('@@'))return null;const B='https://www.gstatic.com/firebasejs/10.12.2/';
   if(!window.firebase)await fbScript(B+'firebase-app-compat.js');await Promise.all([fbScript(B+'firebase-auth-compat.js'),fbScript(B+'firebase-database-compat.js')]);
-  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);const c=await firebase.auth().signInAnonymously();return {uid:c.user.uid,db:firebase.database()}})().catch(e=>{try{console.warn('online setup failed',e)}catch(_){}return null});return fbP}
+  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);const c=await firebase.auth().signInAnonymously();return {uid:c.user.uid,db:firebase.database()}})().catch(e=>{fbErr=String(e&&(e.code||e.message)||e).slice(0,80);try{console.warn('online setup failed',e)}catch(_){}return null});return fbP}
 // a room works like Claude's: presence() shares your state, peers() lists everyone's latest state, leave() goes
 function fbRooms(F){const tab=Math.random().toString(36).slice(2,8);const myKey=F.uid+'_'+tab;
   return {join:async name=>{name=String(name).replace(/[.#$\[\]\/]/g,'_').slice(0,60);const ref=F.db.ref('rooms/'+name),me=ref.child(myKey);let peers=new Map(),myP={},lastW=0,timer=null,gone=false;
@@ -5147,7 +5147,7 @@ function fbLeague(F){return {collection:c=>({onSnapshot(ok,bad){F.db.ref(c).on('
 function netMsg(html){$('netmsg').innerHTML=html}
 function signInMsg(why){
   const m=$('netmsg');m.textContent='';
-  if(typeof claude==='undefined'){const t=document.createElement('div');t.textContent='Could not connect to online play. Check your internet, reload the page and try again. You can still play against bots!';m.append(t);return}
+  if(typeof claude==='undefined'){const t=document.createElement('div');t.textContent='Could not connect to online play. Check your internet, reload the page and try again. You can still play against bots!';m.append(t);const w2=document.createElement('div');w2.style.cssText='opacity:.7;font-size:12px;margin-top:4px';w2.textContent='(reason: '+(fbErr||why||'unknown')+')';m.append(w2);return}
   const t=document.createElement('div');t.textContent='Online play needs you to be signed in to Claude AND invited to this game by its maker (they add your email with the Share button). Already signed in? Ask the maker to invite your email, then reload. ';m.append(t);
   const w=document.createElement('div');w.style.cssText='opacity:.7;font-size:12px;margin-top:4px';w.textContent='(reason: '+String(why||'unknown').slice(0,30)+')';m.append(w);
   const mk=(txt,href)=>{const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=txt;a.style.cssText='display:inline-block;margin:8px 10px 0 0;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#2a1a00;font:15px Bungee,sans-serif;text-decoration:none';return a};
