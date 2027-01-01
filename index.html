@@ -61,6 +61,18 @@ body.touch #dash{right:122px;bottom:122px}
 #joy{left:28px;bottom:28px;width:130px;height:130px;border-radius:50%;background:#0006;border:3px solid #fff5;position:absolute}
 #knob{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px;border-radius:50%;background:#fffc;box-shadow:0 2px 8px #0008}
 body.touch #hint{display:none}
+/* bigger touch buttons (N): everything about 25% bigger */
+body.touch .slot{width:82px;height:82px;font-size:12px}body.touch .slot .ic{font-size:28px}
+body.touch #s0{right:352px;bottom:22px}body.touch #s1{right:258px;bottom:22px}
+body.touch #dome{right:24px;bottom:150px}body.touch #dash{right:150px;bottom:150px}
+body.touch .tbtn{font-size:13px}body.touch .tbtn .ic{font-size:30px}
+body.touch #tatk{right:14px;bottom:14px;width:120px;height:120px}body.touch #tatk .ic{font-size:42px}
+body.touch #tjump{right:150px;bottom:20px;width:90px;height:90px}
+body.touch #tcr{right:282px;bottom:120px;width:78px;height:78px}
+body.touch #tback{font-size:18px;padding:13px 20px}
+body.touch #joy{left:26px;bottom:26px;width:160px;height:160px}body.touch #knob{width:70px;height:70px;margin:-35px}
+body.touch #menu button{min-height:48px;font-size:15px;padding:12px 18px}
+body.touch #menu select{min-height:44px;font-size:15px}
 #rotate{display:none;position:absolute;inset:0;z-index:50;background:#0e1420f2;color:#fff;align-items:center;justify-content:center;flex-direction:column;text-align:center;font:22px Bungee,sans-serif;padding:20px}
 #rotate .big{font-size:64px;animation:turn 1.6s ease-in-out infinite}
 @keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(90deg)}}
@@ -4094,12 +4106,16 @@ function joyAt(e){const b=$('joy').getBoundingClientRect(),c=gp(b.left+b.width/2
   joy.x=dx/R;joy.y=dy/R;$('knob').style.transform=`translate(${dx}px,${dy}px)`}
 addEventListener('pointerdown',e=>{if(!isTouch||e.pointerType==='mouse'||(state!=='play'&&state!=='maze'))return;
   const q=gp(e.clientX,e.clientY);
-  if(q.x<(rot?innerHeight:innerWidth)*0.42&&joy.id===null){joy.id=e.pointerId;joyAt(e)}
-  else if(look.id===null){look.id=e.pointerId;look.x=q.x;look.y=q.y}});
+  if(q.x<(rot?innerHeight:innerWidth)*0.42){joy.id=e.pointerId;joyAt(e)}/* a new touch on the left always takes the joystick, so a lost finger-up can't leave it stuck */
+  else{look.id=e.pointerId;look.x=q.x;look.y=q.y}});
 addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyAt(e);
   else if(e.pointerId===look.id&&(state==='play'||state==='maze')){const q=gp(e.clientX,e.clientY);const k=you.scoped?SCOPE_SENS:1;camYaw-=(q.x-look.x)*0.006*k;camPitch=bombDetent(Math.max(-PITCH_MAX,Math.min(PITCH_MAX,camPitch+(q.y-look.y)*0.005*k)));look.x=q.x;look.y=q.y}});
 function endPtr(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('knob').style.transform=''}if(e.pointerId===look.id)look.id=null}
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
+function joyReset(){joy.id=null;joy.x=joy.y=0;look.id=null;const k=$('knob');if(k)k.style.transform=''}
+/* phones sometimes lose the finger-up: reset when no finger is on the screen, or the game loses focus */
+addEventListener('touchend',e=>{if(!e.touches||e.touches.length===0)joyReset()});addEventListener('touchcancel',e=>{if(!e.touches||e.touches.length===0)joyReset()});
+addEventListener('blur',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyReset()});addEventListener('orientationchange',joyReset);
 
 function tryLock(){if(isTouch)return;try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(err){}}
 document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===cv;hintUpdate()});
