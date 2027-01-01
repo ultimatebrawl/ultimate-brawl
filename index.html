@@ -255,6 +255,17 @@ function go(){var l=document.getElementById('bootld');if(!l)return;tg=100;cap=10
   <div id="rotate"><div class="big">📱</div>Turn your phone sideways to play!</div>
   <div id="touchui"><div id="joy"><div id="knob"></div></div><div class="tbtn" id="tatk"><span class="ic">⚔️</span>Attack</div><div class="tbtn" id="tjump"><span class="ic">⬆️</span>Jump</div><div class="tbtn" id="tcr"><span class="ic">🧎</span>Crouch</div><div id="tback">⬅ Back</div></div>
 
+<div id="welcome" style="display:none;position:fixed;inset:0;z-index:9000;background:radial-gradient(circle at 50% 35%,#1b3a5c,#070d16);align-items:center;justify-content:center;color:#fff;font-family:Nunito,sans-serif;padding:16px">
+<div style="width:min(440px,100%);background:#0f1f33;border:3px solid #ffd23f;border-radius:20px;padding:22px 22px 18px;box-shadow:0 10px 40px #0009;text-align:center">
+<div style="font:clamp(24px,5vw,36px) Bungee,sans-serif;color:#ffd23f;text-shadow:0 3px 0 #b5651d">Ultimate Brawl</div>
+<div style="font:800 17px Nunito,sans-serif;margin:14px 0 6px">Pick your fighter name</div>
+<div style="font-size:13px;opacity:.75;margin-bottom:8px">Use a nickname, not your real name.</div>
+<input id="wname" maxlength="14" placeholder="Nickname" autocomplete="off" spellcheck="false" style="width:100%;box-sizing:border-box;padding:12px;border-radius:12px;border:2px solid #3a5d85;background:#0a1626;color:#fff;font:800 18px Nunito,sans-serif;text-align:center">
+<button id="wgo" style="margin-top:10px;width:100%;padding:12px;border:0;border-radius:12px;background:#3dff6a;color:#06230f;font:18px Bungee,sans-serif;cursor:pointer">Play</button>
+<div style="margin:16px 0 8px;opacity:.6;font-size:13px">— or, already played before? —</div>
+<div style="display:flex;gap:8px"><input id="wcode" placeholder="Save code" autocomplete="off" spellcheck="false" style="flex:1;min-width:0;padding:10px;border-radius:12px;border:2px solid #3a5d85;background:#0a1626;color:#fff;font:800 16px Nunito,sans-serif;text-align:center;text-transform:uppercase"><button id="wload" style="padding:10px 16px;border:0;border-radius:12px;background:#ffd23f;color:#2a1a00;font:15px Bungee,sans-serif;cursor:pointer">Load</button></div>
+<div id="wmsg" style="min-height:20px;margin-top:10px;font-weight:800;color:#ff8a7a;font-size:14px"></div>
+</div></div>
   <div class="screen" id="menu">
     <div class="credit"><b>Made by N</b><span>Editor: L</span></div>
     <div class="inner">
@@ -2410,7 +2421,7 @@ if(!save.reset30){save.oldCoins=save.coins;save.coins=30;save.reset30=true;try{l
 const BADW=['fuck','shit','bitch','dick','cunt','piss','cock','slut','whore','fag','nigg','rape','nazi','sex','porn','ass'];
 // names are unique in the league (N): a name someone already has (online or not) can't be picked again. Your own rows don't count
 function nameTaken(n){if(typeof LG==='undefined'||!LG.rows)return false;const k=n.toLowerCase(),mine=save.cc?ccHash('h'+save.cc):null;
-  for(const [id,v] of LG.rows){if(id===LG.uid||!v||typeof v.nm!=='string'||(mine&&v.h===mine))continue;if(cleanName(v.nm).toLowerCase()===k)return true}return false}
+  for(const [id,v] of LG.rows){if(id===LG.uid||!v||typeof v.nm!=='string'||(mine&&v.h===mine)||(save.ok&&v.o===save.ok))continue;if(cleanName(v.nm).toLowerCase()===k)return true}return false}
 function cleanName(t){t=String(t||'').replace(/[^A-Za-z0-9 _-]/g,'').replace(/\s+/g,' ').trim().slice(0,14);const l=t.toLowerCase().replace(/[^a-z]/g,'');return BADW.some(w=>l.includes(w))?'':t}
 save.name=cleanName(save.name);
 if(Array.isArray(save.load)&&Array.isArray(save.owned)){save.load=save.load.filter(x=>save.owned.includes(x));for(const id of save.owned)if(save.load.length<2&&!save.load.includes(id))save.load.push(id)}
@@ -5013,7 +5024,7 @@ function ccHash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i+
   h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);return (h2>>>0).toString(36)+(h1>>>0).toString(36)}
 function ccNorm(c){return String(c||'').toUpperCase().replace(/[^0-9A-Z]/g,'').replace(/O/g,'0').replace(/[IL]/g,'1')}
 function ccXor(str,code){let x=parseInt(ccHash('k'+code).slice(0,6),36)>>>0;let o='';for(let i=0;i<str.length;i++){x^=x<<13;x^=x>>>17;x^=x<<5;x>>>=0;o+=String.fromCharCode(str.charCodeAt(i)^(x&255))}return o}
-function ccPack(){if(!save.cc)return null;const d={c:FREE_COINS&&save.realCoins!=null?save.realCoins:save.coins,l:save.lv,o:save.owned,d:save.load,s:save.skins,k:save.skin,n:save.name||'',st:save.st,os:save.oldSt||null,g:LG_SEASON};
+function ccPack(){if(!save.cc)return null;const d={c:FREE_COINS&&save.realCoins!=null?save.realCoins:save.coins,l:save.lv,o:save.owned,d:save.load,s:save.skins,k:save.skin,n:save.name||'',st:save.st,os:save.oldSt||null,g:LG_SEASON,ok:lgOwner()};
   const j=JSON.stringify(d);return btoa(ccXor(unescape(encodeURIComponent(j)),save.cc))}
 function ccLoad(code){const c=ccNorm(code);if(c.length!==6)return 0;if(!LG.db)return -1;if(!LG.loaded)return -2;const h=ccHash('h'+c);let best=null;
   for(const [,v] of LG.rows)if(v&&v.h===h&&typeof v.sv==='string'&&(!best||(+v.t||0)>(+best.t||0)))best=v;if(!best)return -3;
@@ -5025,7 +5036,7 @@ function ccLoad(code){const c=ccNorm(code);if(c.length!==6)return 0;if(!LG.db)re
   const n=cleanName(d.n);if(n)save.name=n;const num=x=>Math.max(0,+x||0);
   if(d.g===LG_SEASON&&d.st&&typeof d.st==='object'){save.st={pt:num(d.st.pt),cg:num(d.st.cg),cl:num(d.st.cl),w:num(d.st.w)|0,l:num(d.st.l)|0};save.lgS=LG_SEASON}
   if(d.os&&typeof d.os==='object')save.oldSt={pt:num(d.os.pt),cg:num(d.os.cg),cl:num(d.os.cl),w:num(d.os.w)|0,l:num(d.os.l)|0};
-  save.cc=c;lgCoins=save.coins;store();{const pn=$('pname');if(pn)pn.value=save.name||''}LG.dirty=true;LG.writing=false;lgWrite();lgPres();return 1}
+  if(typeof d.ok==='string'&&/^[a-z0-9]{10}$/.test(d.ok))save.ok=d.ok;save.cc=c;lgCoins=save.coins;store();{const pn=$('pname');if(pn)pn.value=save.name||''}LG.dirty=true;LG.writing=false;lgWrite();lgPres();return 1}
 function loadCode(code){try{if(loadTiny(code))return true;if(loadShort(code))return true;const m=String(code).trim().match(/^UF1-([A-Za-z0-9+/]+)-([a-z0-9]+)$/);if(!m)return false;
   let b=m[1];while(b.length%4)b+='=';const j=decodeURIComponent(escape(atob(b)));let h=0;for(let i=0;i<j.length;i++)h=(h*31+j.charCodeAt(i))|0;if((h>>>0).toString(36)!==m[2])return false;
   const d=JSON.parse(j);if(typeof d.c!=='number'||!Array.isArray(d.o))return false;
@@ -5112,10 +5123,31 @@ function hud(){
 // ---------- online play (room capability) ----------
 let roomNS=null,net=null,online=false,myRd=0,playedRd=0,netReady=false,evSeq=0,myEv=[],seen={},lastSend=0;
 const r2=v=>Math.round(v*100)/100;
-let roomP=null;setTimeout(()=>{try{$('lgbtn').onclick=lgOpen;$('lgx').onclick=lgClose;lgInit()}catch(e){}},0);try{roomP=(window.claude&&claude.use?claude.use('room'):Promise.resolve(null)).then(r=>{roomNS=r;return r}).catch(()=>null)}catch(e){}
+let roomP=null;setTimeout(()=>{try{$('lgbtn').onclick=lgOpen;$('lgx').onclick=lgClose;lgInit()}catch(e){}},0);try{roomP=(window.claude&&claude.use?claude.use('room'):fbInit().then(F=>F?fbRooms(F):null)).then(r=>{roomNS=r;return r}).catch(()=>null)}catch(e){}
+// ===== website online play (no sign-in): when the game is not inside Claude, rooms and the league run on Firebase =====
+// Players are signed in anonymously in the background: no email, no password, no account to make.
+const FB_CFG={apiKey:"AIzaSyD8i-D3s0ouw5GG36F_uq8bk20AhJwQHQs",authDomain:"ultimate-brawl-83d68.firebaseapp.com",databaseURL:"@@FBDB@@",projectId:"ultimate-brawl-83d68",storageBucket:"ultimate-brawl-83d68.firebasestorage.app",messagingSenderId:"783217286129",appId:"1:783217286129:web:853b8a06ccd015abb44250"};
+let fbP=null;
+function fbScript(src){return new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=no;document.head.appendChild(e)})}
+function fbInit(){if(fbP)return fbP;fbP=(async()=>{if(!FB_CFG.databaseURL||FB_CFG.databaseURL.startsWith('@@'))return null;const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  if(!window.firebase)await fbScript(B+'firebase-app-compat.js');await Promise.all([fbScript(B+'firebase-auth-compat.js'),fbScript(B+'firebase-database-compat.js')]);
+  if(!firebase.apps.length)firebase.initializeApp(FB_CFG);const c=await firebase.auth().signInAnonymously();return {uid:c.user.uid,db:firebase.database()}})().catch(e=>{try{console.warn('online setup failed',e)}catch(_){}return null});return fbP}
+// a room works like Claude's: presence() shares your state, peers() lists everyone's latest state, leave() goes
+function fbRooms(F){const tab=Math.random().toString(36).slice(2,8);const myKey=F.uid+'_'+tab;
+  return {join:async name=>{name=String(name).replace(/[.#$\[\]\/]/g,'_').slice(0,60);const ref=F.db.ref('rooms/'+name),me=ref.child(myKey);let peers=new Map(),myP={},lastW=0,timer=null,gone=false;
+    const cb=ref.on('value',sn=>{const m=new Map();sn.forEach(c=>{const v=c.val();if(v&&typeof v.p==='string')m.set(c.key,v.p)});peers=m},()=>{});
+    await me.onDisconnect().remove();
+    const write=()=>{timer=null;if(gone)return;lastW=Date.now();let j='{}';try{j=JSON.stringify(myP)}catch(e){}if(j.length>5900)return;me.set({p:j,t:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})};
+    return {presence(p){myP=p||{};if(!timer)timer=setTimeout(write,Math.max(0,100-(Date.now()-lastW)));/* at most 10 updates a second, to stay inside the free plan */return Promise.resolve()},
+      peers(){const out=[];for(const [k,j] of peers){if(k===myKey)continue;let pr=null;try{pr=JSON.parse(j)}catch(e){}out.push({peer:k,sameTab:false,kind:'user',presence:pr})}out.push({peer:myKey,sameTab:true,kind:'user',presence:myP});return out},
+      async leave(){gone=true;if(timer)clearTimeout(timer);ref.off('value',cb);try{await me.onDisconnect().cancel();await me.remove()}catch(e){}}}}}}
+// the league works like Claude's database: one row per player, everyone can read, you can only write your own
+function fbLeague(F){return {collection:c=>({onSnapshot(ok,bad){F.db.ref(c).on('value',sn=>{const docs=[];sn.forEach(ch=>{const v=ch.val();docs.push({id:ch.key,data:()=>v})});ok({docs})},bad||(()=>{}))}}),
+  doc:path=>({set:o=>F.db.ref(path).set(JSON.parse(JSON.stringify(o)))})}}
 function netMsg(html){$('netmsg').innerHTML=html}
 function signInMsg(why){
   const m=$('netmsg');m.textContent='';
+  if(typeof claude==='undefined'){const t=document.createElement('div');t.textContent='Could not connect to online play. Check your internet, reload the page and try again. You can still play against bots!';m.append(t);return}
   const t=document.createElement('div');t.textContent='Online play needs you to be signed in to Claude AND invited to this game by its maker (they add your email with the Share button). Already signed in? Ask the maker to invite your email, then reload. ';m.append(t);
   const w=document.createElement('div');w.style.cssText='opacity:.7;font-size:12px;margin-top:4px';w.textContent='(reason: '+String(why||'unknown').slice(0,30)+')';m.append(w);
   const mk=(txt,href)=>{const a=document.createElement('a');a.href=href;a.target='_blank';a.rel='noopener';a.textContent=txt;a.style.cssText='display:inline-block;margin:8px 10px 0 0;padding:10px 16px;border-radius:12px;background:#ffd23f;color:#2a1a00;font:15px Bungee,sans-serif;text-decoration:none';return a};
@@ -5383,12 +5415,17 @@ if(save.lgS!==LG_SEASON){save.oldSt=save.st;save.st={pt:0,cg:0,cl:0,w:0,l:0};sav
 // only count a match in the league if at least half of the players in it are real people (you count as one)
 function lgReal(){const A=(MP.on&&MP.slots&&MP.slots.length)?MP.slots:F;if(!A.length)return false;const real=A.filter(f=>f===you||(f.remote&&(!MP.on||(MP.human&&MP.human.has(f.mpSlot))))).length;return real*2>=A.length}
 function lgResult(won,always){if(LG.lastRes===roundId)return;LG.lastRes=roundId;if(!always&&!lgReal())return;save.st[won?'w':'l']++;LG.dirty=true;store();lgWrite()}
-async function lgInit(){if(typeof claude==='undefined'||!claude.use)return;
-  try{const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);LG.db=db;LG.user=u;if(u)LG.uid=await u.id()}catch(e){}
+// your private owner key (N): if your online ID ever changes (a new guest ID, or a save code on another computer), your old league row is yours too,
+// so it doesn't block your name or show you twice
+function lgOwner(){if(!save.ok||!/^[a-z0-9]{10}$/.test(save.ok)){let k='';const r=crypto.getRandomValues(new Uint32Array(10));for(const x of r)k+='abcdefghijklmnopqrstuvwxyz0123456789'[x%36];save.ok=k;store()}return save.ok}
+function lgDedupe(entries){const best=new Map();for(const [id,v] of entries){if(!v||typeof v.o!=='string'||typeof v.nm!=='string')continue;const k=v.o+'|'+cleanName(v.nm).toLowerCase(),b=best.get(k);if(!b||(+v.t||0)>(+b[1].t||0))best.set(k,[id,v])}
+  return entries.filter(([id,v])=>{if(!v)return false;if(v.o&&v.o===save.ok&&id!==LG.uid)return false;if(typeof v.o!=='string'||typeof v.nm!=='string')return true;return best.get(v.o+'|'+cleanName(v.nm).toLowerCase())[0]===id})}
+async function lgInit(){if(typeof claude==='undefined'||!claude.use){const F=await fbInit();if(!F)return;LG.db=fbLeague(F);LG.uid=F.uid}
+  else try{const [db,u]=await Promise.all([claude.use('db'),claude.use('user')]);LG.db=db;LG.user=u;if(u)LG.uid=await u.id()}catch(e){}
   if(LG.db){try{LG.db.collection('league').onSnapshot(s=>{LG.loaded=true;LG.rows.clear();for(const d of s.docs){const v=d.data();if(v)LG.rows.set(d.id,v)}if(LG.open)lgRender()},()=>{LG.loaded=true;if(LG.open)lgRender()})}catch(e){}}
   lgWrite();lgLobby()}
 async function lgWrite(){if(!LG.db||!LG.uid||!save.name||LG.writing||LG.noWrite)return;LG.writing=true;LG.lastW=performance.now();LG.dirty=false;
-  const st=save.st;try{await LG.db.doc('league/'+LG.uid).set({nm:save.name,pt:Math.round(st.pt),cg:st.cg,cl:st.cl,w:st.w,l:st.l,s:LG_SEASON,wp:save.owned.filter(id=>WEAPONS[id]).slice(0,20),t:Date.now(),...(save.cc?{h:ccHash('h'+save.cc),sv:ccPack()}:{})})}catch(e){if(e&&e.code==='invalid_argument')LG.noWrite=true;else LG.dirty=true}
+  const st=save.st;try{await LG.db.doc('league/'+LG.uid).set({nm:save.name,pt:Math.round(st.pt),cg:st.cg,cl:st.cl,w:st.w,l:st.l,s:LG_SEASON,wp:save.owned.filter(id=>WEAPONS[id]).slice(0,20),t:Date.now(),o:lgOwner(),...(save.cc?{h:ccHash('h'+save.cc),sv:ccPack()}:{})})}catch(e){if(e&&e.code==='invalid_argument')LG.noWrite=true;else LG.dirty=true}
   LG.writing=false}
 // a shared "who's online" room; challenges travel in presence
 async function lgLobby(){if(LG.lob||!LG.uid)return;if(!roomNS&&roomP)await roomP;if(!roomNS)return;
@@ -5417,7 +5454,7 @@ function lgDetail(r,rank){const det=$('lgdet'),me=r.id===LG.uid,on=LG.on.get(r.i
 function lgOpen(){LG.open=true;LG.sel=null;$('league').style.display='flex';lgRender()}
 function lgClose(){LG.open=false;$('league').style.display='none'}
 function lgRender(){const box=$('lgrows');box.textContent='';const note=$('lgnote'),det=$('lgdet');det.textContent='';
-  const rows=[...LG.rows.entries()].filter(([,v])=>v&&typeof v.nm==='string'&&v.s===LG_SEASON).map(([id,v])=>({id,nm:cleanName(v.nm)||'Player',pt:+v.pt||0,cg:+v.cg||0,cl:+v.cl||0,w:+v.w||0,l:+v.l||0,wp:Array.isArray(v.wp)?v.wp.filter(x=>WEAPONS[x]):[]}));
+  const rows=lgDedupe([...LG.rows.entries()]).filter(([,v])=>v&&typeof v.nm==='string'&&v.s===LG_SEASON).map(([id,v])=>({id,nm:cleanName(v.nm)||'Player',pt:+v.pt||0,cg:+v.cg||0,cl:+v.cl||0,w:+v.w||0,l:+v.l||0,wp:Array.isArray(v.wp)?v.wp.filter(x=>WEAPONS[x]):[]}));
   {const mine={id:LG.uid,nm:save.name,pt:save.st.pt,cg:save.st.cg,cl:save.st.cl,w:save.st.w,l:save.st.l,wp:save.owned.filter(x=>WEAPONS[x])};const k=rows.findIndex(r=>r.id===LG.uid);if(LG.uid&&save.name){if(k>=0)rows[k]=mine;else rows.push(mine)}}
   rows.sort((a,b)=>(b.w-b.l)-(a.w-a.l)||b.w-a.w||b.pt-a.pt);/* top = most wins minus losses (N) */
   const sel=LG.sel&&rows.find(r=>r.id===LG.sel);$('lghd').style.display=sel?'none':'';
@@ -5614,6 +5651,21 @@ function frame(now){
   if(composer)composer.render();else R.render(scene,cam);
   requestAnimationFrame(frame);
 }
+// first thing (N): pick a name or load a save code before the menu
+{const W=$('welcome'),wm=$('wmsg');
+  const done=()=>{W.style.display='none';try{renderMenu()}catch(e){}};
+  const tryName=async()=>{const n=cleanName($('wname').value);if(!n){wm.textContent=$('wname').value.trim()?'That name is not allowed. Try another one.':'Type a nickname first.';return}
+    for(let i=0;i<12&&LG.db&&!LG.loaded;i++){wm.style.color='#cfe3ff';wm.textContent='Checking the name...';await new Promise(r=>setTimeout(r,500))}wm.style.color='#ff8a7a';
+    if(nameTaken(n)){wm.textContent='"'+n+'" is taken! Pick another name.';return}
+    save.name=n;store();const pn=$('pname');if(pn)pn.value=n;LG.dirty=true;try{lgWrite();lgPres()}catch(e){}sfx('buy');done()};
+  const tryCode=async()=>{const v=$('wcode').value;if(!v.trim()){wm.textContent='Paste your save code first.';return}
+    let r=ccLoad(v);for(let i=0;i<12&&r===-2;i++){wm.style.color='#cfe3ff';wm.textContent='Loading...';await new Promise(res=>setTimeout(res,500));r=ccLoad(v)}wm.style.color='#ff8a7a';
+    if(r===1){sfx('buy');done();return}if(r===-1){wm.textContent='6-letter codes need online play. Check your internet and reload.';return}
+    if(r===-3||r===-2){wm.textContent="That code didn't work. Check the letters.";return}
+    if(loadCode(v)){wm.textContent='';if(!save.name){wm.style.color='#8dff9a';wm.textContent='Loaded! Now pick a nickname above.';return}sfx('buy');done()}else wm.textContent="That code didn't work. Check you copied all of it."};
+  $('wgo').onclick=tryName;$('wload').onclick=tryCode;
+  for(const id of ['wname','wcode'])$(id).addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')(id==='wname'?tryName:tryCode)()});
+  if(!save.name)W.style.display='flex'}
 requestAnimationFrame(frame);
 }
 </script>
