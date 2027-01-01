@@ -4103,8 +4103,10 @@ function tap(id,fn,cls){cls=cls||'on';const el=$(id);el.addEventListener('pointe
   for(const ev of ['pointerup','pointercancel','pointerleave'])el.addEventListener(ev,()=>el.classList.remove(cls))}
 tap('s0',()=>{if(you.slot!==0)swap()},'press');tap('s1',()=>{if(you.slot!==1)swap()},'press');/* own press class, so letting go keeps the yellow outline on the weapon you hold */
 tap('tcr',()=>{mCrouch=!mCrouch;$('tcr').classList.toggle('lock',mCrouch)});tap('dome',()=>useDome(you));tap('dash',()=>{wantDash=true});tap('tjump',()=>{wantJump=true});
-tap('tatk',()=>{atkHeld=true;clickQ=true});
-for(const ev of ['pointerup','pointercancel'])$('tatk').addEventListener(ev,()=>{atkHeld=false});
+let atkPid=null;tap('tatk',e=>{atkHeld=true;clickQ=true;atkPid=e&&e.pointerId});
+for(const ev of ['pointerup','pointercancel','pointerleave','lostpointercapture'])$('tatk').addEventListener(ev,()=>{atkHeld=false});
+/* a finger lifted anywhere (even after sliding off the button) lets go of Attack, so the sniper scope can't get stuck zoomed in */
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{if(e.pointerId===atkPid){atkHeld=false;atkPid=null}});
 function joyAt(e){const b=$('joy').getBoundingClientRect(),c=gp(b.left+b.width/2,b.top+b.height/2),q=gp(e.clientX,e.clientY);let dx=q.x-c.x,dy=q.y-c.y;const l=Math.hypot(dx,dy),R=($('joy').offsetWidth||130)*0.39;/* knob travel grows with the joystick */if(l>R){dx*=R/l;dy*=R/l}
   joy.x=dx/R;joy.y=dy/R;$('knob').style.transform=`translate(${dx}px,${dy}px)`}
 addEventListener('pointerdown',e=>{if(!isTouch||e.pointerType==='mouse'||(state!=='play'&&state!=='maze'))return;
@@ -4115,7 +4117,7 @@ addEventListener('pointermove',e=>{if(e.pointerId===joy.id)joyAt(e);
   else if(e.pointerId===look.id&&(state==='play'||state==='maze')){const q=gp(e.clientX,e.clientY);const k=you.scoped?SCOPE_SENS:1;camYaw-=(q.x-look.x)*0.006*k;camPitch=bombDetent(Math.max(-PITCH_MAX,Math.min(PITCH_MAX,camPitch+(q.y-look.y)*0.005*k)));look.x=q.x;look.y=q.y}});
 function endPtr(e){if(e.pointerId===joy.id){joy.id=null;joy.x=joy.y=0;$('knob').style.transform=''}if(e.pointerId===look.id)look.id=null}
 addEventListener('pointerup',endPtr);addEventListener('pointercancel',endPtr);
-function joyReset(){joy.id=null;joy.x=joy.y=0;look.id=null;const k=$('knob');if(k)k.style.transform=''}
+function joyReset(){atkHeld=false;joy.id=null;joy.x=joy.y=0;look.id=null;const k=$('knob');if(k)k.style.transform=''}
 /* phones sometimes lose the finger-up: reset when no finger is on the screen, or the game loses focus */
 addEventListener('touchend',e=>{if(!e.touches||e.touches.length===0)joyReset()});addEventListener('touchcancel',e=>{if(!e.touches||e.touches.length===0)joyReset()});
 addEventListener('blur',joyReset);document.addEventListener('visibilitychange',()=>{if(document.hidden)joyReset()});addEventListener('orientationchange',joyReset);
