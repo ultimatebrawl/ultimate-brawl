@@ -4908,15 +4908,16 @@ function start(level,opp){if(opp)practiceRun=false;
   tryLock();
 }
 function finish(won,left){
-  state='over';if(!left&&!practiceRun)lgResult(won);
+  if(left)won=true;/* opponent left (N): you win straight away, 8 coins */
+  state='over';if(!practiceRun)lgResult(won);
   if(online){netReady=false;sendNet()}
-  const earned=left||practiceRun?0:won?(bot.remote?12:brain.level==='hard'?8:5):-2;/* bot wins pay half (N) *//* online 1v1 win: 12 */
+  const earned=practiceRun?0:left?8:won?(bot.remote?12:brain.level==='hard'?8:5):-2;/* bot wins pay half (N) *//* online 1v1 win: 12 */
   save.coins=Math.max(0,save.coins+earned);store();
   showMsg(won?'K.O.!':'DOWN!',2);
   setTimeout(()=>{
-    $('endt').textContent=left?(bot.name||'Your friend')+' left':won?'You win!':online?(bot.name||'Your friend')+' wins!':'Bot Blaze wins!';
-    $('earn').textContent=left?'':practiceRun?'Practice: no coins':(earned>=0?'+':'')+earned+' coins';
-    $('ends').textContent=left?'The fight ended because your friend left the room.':won?`You had ${you.hp} HP left. Spend your coins on upgrades in the main menu!`:'So close! Try dashing sideways to dodge, or upgrade your weapons.';
+    $('endt').textContent=left?'You win!':won?'You win!':online?(bot.name||'Your friend')+' wins!':'Bot Blaze wins!';
+    $('earn').textContent=left?'+8 coins':practiceRun?'Practice: no coins':(earned>=0?'+':'')+earned+' coins';
+    $('ends').textContent=left?'Your opponent left the game.':won?`You had ${you.hp} HP left. Spend your coins on upgrades in the main menu!`:'So close! Try dashing sideways to dodge, or upgrade your weapons.';
     $('again').style.display=left?'none':'';
     $('end').style.display='flex';hintUpdate();
     if(document.exitPointerLock)document.exitPointerLock();
@@ -5348,7 +5349,7 @@ function mpStart(){
 }
 function mpBegin(seq,ro,nb){
   const my=mpMe(),k=ro.indexOf(my);if(k<0){netMsg('That match is full. Wait for the next one.');return}
-  MP.msgKey='';Object.assign(MP,{started:true,seq,lastSeq:seq,ro,host:ro[0]===my,ev:[],seen:{},gone:{},place:0});
+  MP.msgKey='';Object.assign(MP,{wonLeft:false,started:true,seq,lastSeq:seq,ro,host:ro[0]===my,ev:[],seen:{},gone:{},place:0});
   const order=MP.mode==='knockout'?(KN===2?[0,2,1,3]:KSLOTS):[...Array(10).keys()];
   MP.slot=order[k];MP.human=new Set(ro.map((_,i)=>order[i]));MP.peerOf={};ro.forEach((pe,i)=>MP.peerOf[order[i]]=pe);
   netMsg('');practiceRun=false;
@@ -5411,6 +5412,21 @@ function mpApply(f,g,kr){
   f.hp=hp;
   if(hp<=0){if(!(f.lastBy===you&&perf-(f.lastByT||0)<3))f.lastBy=null;knockedOut(f)}
 }
+/* a player left the match (N): in Knockout and 2v2 a bot takes their place, unless no one from their team is left, then the other team wins.
+   In Royale (or if the host left) they are out. If no opponent is left, you win straight away: 8 coins */
+function mpLeft(s){const f=MP.slots[s];if(!f||f===you||f.mpGone||!MP.human.has(s))return;
+  const pe=MP.peerOf[s];MP.human.delete(s);
+  if(MP.mode==='knockout'){
+    const teamLeft=[...MP.human].some(x=>MP.slots[x]&&MP.slots[x].team===f.team);
+    if(!teamLeft&&f.team!==you.team){mpWinLeft();return}
+    if(pe!==MP.ro[0]){f.name=(f.name||'Player')+' (bot)';if(MP.host){f.remote=false;f.brain=newBrain('easy');botLv(f)}else{f.remote=true;f.brain=null}return}
+    mpOut(f);if(![...MP.human].some(x=>MP.slots[x]&&MP.slots[x].team!==you.team))mpWinLeft();return}
+  mpOut(f);
+  if(MP.mode==='royale'&&you.hp>0&&![...MP.human].some(x=>x!==MP.slot))mpWinLeft()}
+function mpWinLeft(){if(MP.wonLeft||(state!=='play'&&state!=='over'))return;MP.wonLeft=true;roundId++;state='over';
+  if(!practiceRun)lgResult(true);save.coins=Math.max(0,save.coins+8);store();showMsg('YOU WIN!',2);
+  setTimeout(()=>{$('endt').textContent='You win!';$('earn').textContent='+8 coins';$('ends').textContent=MP.mode==='knockout'?'The other team left the game.':'Your opponents left the game.';
+    $('end').style.display='flex';hintUpdate();if(document.exitPointerLock)document.exitPointerLock()},1200)}
 function mpOut(f){if(!f||f===you||f.mpGone)return;f.mpGone=true;if(f.hp>0&&state==='play'){f.hp=0;f.lastBy=null;knockedOut(f)}else f.hp=0}
 function mpHits(src,e){// a remote fighter's melee swing: check it against the fighters this computer controls
   const W=WEAPONS[e.id];if(!W)return;const dmg=Math.max(0,Math.min(60,+e.dmg||0)),round=roundId;
@@ -5435,7 +5451,7 @@ function mpTick(now){
   if(state!=='play')return;
   const byPeer={};for(const p of ps)byPeer[p.peer]=p;
   for(const s of MP.human){const pe=MP.peerOf[s];if(pe===mpMe())continue;const p=byPeer[pe];
-    if(!p){MP.gone[pe]=MP.gone[pe]||now;if(now-MP.gone[pe]>3000)mpOut(MP.slots[s]);continue}
+    if(!p){MP.gone[pe]=MP.gone[pe]||now;if(now-MP.gone[pe]>3000){mpLeft(s);if(state!=='play')return}continue}
     MP.gone[pe]=0;
     const pr=p.presence||{},g=pr.g;if(!g||g.s!==MP.seq)continue;
     mpApply(MP.slots[s],g,g.kr);
